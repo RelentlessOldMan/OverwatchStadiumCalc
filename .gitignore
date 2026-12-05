@@ -1,0 +1,15 @@
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Game screenshots and recordings (large, captured locally)
+shots/
+
+# Built page (python tools/build_report.py)
+report/stadium-builds.html

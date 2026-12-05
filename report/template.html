@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soldier 76 Builds</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--text:#1b1f24;--muted:#5d6672;--line:#dde1e6;--accent:#d9661f;--good:#1f8a4c;
+  --w:#c95a14;--a:#7a4fd1;--s:#1f8a4c;--g:#2a74c9;--hi:#fff3e6;--chip:#f0f2f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--panel:#1a1e24;--text:#e6e9ee;--muted:#9aa3ae;--line:#2c323b;
+  --accent:#f08a3e;--good:#4cc27e;--w:#f08a3e;--a:#a88bf0;--s:#4cc27e;--g:#5aa5f0;--hi:#2b2118;--chip:#232830}}
+:root[data-theme="dark"]{--bg:#111418;--panel:#1a1e24;--text:#e6e9ee;--muted:#9aa3ae;--line:#2c323b;
+  --accent:#f08a3e;--good:#4cc27e;--w:#f08a3e;--a:#a88bf0;--s:#4cc27e;--g:#5aa5f0;--hi:#2b2118;--chip:#232830}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:19px;margin:36px 0 10px}
+p.lead{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.card .num{font-size:24px;font-weight:650;color:var(--accent)}
+.card .stats{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{background:var(--chip);border-left:3px solid var(--c);border-radius:4px;padding:1px 7px;font-size:12.5px;white-space:nowrap}
+.chip.Weapon{--c:var(--w)}.chip.Ability{--c:var(--a)}.chip.Survival{--c:var(--s)}.chip.Gadget{--c:var(--g)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+.form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
+.form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+select,input[type=number]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);width:100%}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.chg td{background:var(--hi)}
+.bar{height:6px;background:var(--accent);border-radius:3px;margin-top:4px;opacity:.75}
+svg text{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
+.cmp{display:flex;flex-direction:column;gap:14px}
+.cmp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.cmp .row b{width:22px}
+.cmp input[type=number]{width:84px}
+.cmp table{max-width:560px}
+#status{font-size:12.5px;color:var(--muted)}
+ul.notes{margin:0;padding-left:20px}ul.notes li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Soldier: 76 Stadium Builds</h1>
+<p class="lead">Pick a hero, a build type and how much money you have, and it lists the items to buy. Item stats and prices were read from the in-game Range Armory. Every legal build of up to 6 items (at most 1 gadget) is searched. <span id="status"></span></p>
+
+<div class="panel" id="picker">
+  <div class="form">
+    <label>Hero<select id="hero"></select></label>
+    <label>Build type<select id="obj">
+      <option value="dps">Max DPS</option><option value="wp">Max Weapon Power</option>
+      <option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></select></label>
+    <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
+    <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
+    <label class="chk dpsOpt"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
+  </div>
+  <h3 style="margin:18px 0 6px" id="buyTitle">Buy these</h3>
+  <div class="scroll"><table id="buy"></table></div>
+  <div id="buySum" class="note" style="font-size:14px;color:var(--text)"></div>
+</div>
+
+<h2>Assumptions</h2>
+<div class="panel">
+  <div class="form" id="form">
+    <label>Base damage per shot<input type="number" id="dmg" value="18" step="0.5"></label>
+    <label>Base fire rate (shots/s)<input type="number" id="rate" value="9" step="0.1"></label>
+    <label>Base magazine<input type="number" id="mag" value="30"></label>
+    <label>Reload time (s)<input type="number" id="reload" value="1.55" step="0.05"></label>
+    <label>Visor window (s)<input type="number" id="window" value="0.5" step="0.05"></label>
+    <label>Item slots<input type="number" id="slots" value="6" min="1" max="6"></label>
+    <label>Headshot % (sustained only)<input type="number" id="hs" value="0" min="0" max="100"></label>
+    <label>Crit multiplier<input type="number" id="critMult" value="2" step="0.1"></label>
+    <label>Budget table step<input type="number" id="step" value="5000" step="500"></label>
+    <label class="chk"><input type="checkbox" id="discrete"> Whole shots in visor window</label>
+    <label class="chk"><input type="checkbox" id="jammer" checked> Weapon Jammer +10% AS active</label>
+    <label class="chk"><input type="checkbox" id="hardlight" checked> Hardlight +5% WP in visor (Helix just used)</label>
+  </div>
+  <div class="note">The armory doesn't show the rifle's base numbers. Base damage is 18, measured on a training bot. Fire rate (9.0 shots/s) and reload (1.55s) were timed from a recording of the ammo counter over 5 magazines. The counter refills about 0.93s into the reload, but the next shot only comes about 1.55s after the gun would otherwise have fired, so 1.55s is the real downtime. Reload time doesn't change with Attack Speed.<br>
+  "Whole shots" counts only complete shots fired in the window, with the first shot at the moment the visor starts, so Attack Speed only helps when it adds another shot. With it off, shots are averaged (rate × window), which is what you get on average across many visors.</div>
+</div>
+
+<h2>Weapon Power vs Attack Speed split</h2>
+<div class="panel">
+  <div class="form" style="margin-bottom:8px"><label>Total WP + AS points to split (max 200)<input type="number" id="splitT" value="40" step="5" min="0" max="200"></label></div>
+  <svg id="split" viewBox="0 0 700 260" width="100%" style="max-width:760px;display:block" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="legend" id="splitLegend"></div>
+  <div class="note">Each line is that scenario's damage (or DPS) as a percentage of its own best split, with no ammo items. The dot marks the best split.</div>
+</div>
+
+<h2 id="tableTitle">Best build for each budget</h2>
+<div class="panel scroll"><table id="budget"></table></div>
+<div class="note">Highlighted rows are where the best build changes. Your current money is marked with ▶. When two builds tie, the cheaper one is shown. "Cost" is what the listed items cost, which can be less than the budget.</div>
+
+<h2>Quick compare</h2>
+<div class="panel cmp" id="cmp"></div>
+
+<h2>How it's modelled</h2>
+<div class="panel">
+<ul class="notes">
+  <li>Weapon damage per shot = base × (1 + WP% / 100). Fire rate = base × (1 + AS% / 100). Magazine = base × (1 + ammo% / 100), rounded down. Reload is a fixed time that AS doesn't change.</li>
+  <li><b>Super Visor:</b> rifle damage dealt in the window (0.5s by default) after Helix. Tactical Visor auto-aims at the body, so every shot hits and none crit. The rocket's own damage isn't counted. No Visor Needed is excluded because it removes the auto-aim.</li>
+  <li><b>Chaingun:</b> each shot adds +0.5% WP for later shots (up to 100 stacks, +50%). Firing Helix doesn't reset the stacks (checked in game), so the visor is assumed to come at the end of a full magazine: stacks = magazine − shots in the window, up to 100. Reloading or letting go of the trigger resets the stacks immediately (checked in game), so the visor build assumes you keep holding fire through Helix.</li>
+  <li><b>Sustained DPS:</b> (magazine × damage) ÷ (time to empty + reload), all shots hitting. Headshot % uses the crit multiplier plus any crit damage from items (Eye of the Spider +10%, No Visor Needed +15%).</li>
+  <li><b>Effects that are counted:</b>
+    <ul>
+      <li>Weapon Jammer's on-hit +10% AS (always on while you're hitting).</li>
+      <li>Hardlight's +5% WP, in visor scenarios only, from the Helix you just fired.</li>
+      <li>Mark of the Kitsune's +25 (scaled by AP), once per visor.</li>
+    </ul></li>
+  <li><b>Effects that aren't counted:</b>
+    <ul>
+      <li>Target-dependent bonuses: Volskaya, The Closer, Three-Tap, Shieldbuster, airborne effects, and Bloodbound.</li>
+      <li>Super Serum's active.</li>
+      <li>Vanadium Injection, which only applies at full ult.</li>
+      <li>Ammo refills from abilities: Pulse Converter and Commander's Clip.</li>
+      <li>Ability Power, apart from Kitsune.</li>
+      <li>Items that give only AP, health, or defence. These are left out of the search.</li>
+    </ul></li>
+</ul>
+</div>
+
+<h2>Captured item data</h2>
+<details class="panel"><summary>All armory items (<span id="itemCount"></span>)</summary><div class="scroll"><table id="itemTable"></table></div></details>
+</main>
+
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

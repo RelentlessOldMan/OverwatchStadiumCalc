@@ -1,0 +1,187 @@
+click 675 197
+click 536 253
+hover 1700 1000
+wait 400
+hover 538 392
+wait 300
+shot w00
+hover 642 392
+wait 300
+shot w01
+hover 746 392
+wait 300
+shot w02
+hover 538 509
+wait 300
+shot w03
+hover 642 509
+wait 300
+shot w04
+hover 746 509
+wait 300
+shot w05
+hover 884 392
+wait 300
+shot w06
+hover 988 392
+wait 300
+shot w07
+hover 1092 392
+wait 300
+shot w08
+hover 884 509
+wait 300
+shot w09
+hover 988 509
+wait 300
+shot w10
+hover 1092 509
+wait 300
+shot w11
+hover 884 626
+wait 300
+shot w12
+hover 988 626
+wait 300
+shot w13
+hover 1092 626
+wait 300
+shot w14
+hover 1231 392
+wait 300
+shot w15
+hover 1335 392
+wait 300
+shot w16
+hover 1438 392
+wait 300
+shot w17
+hover 1231 509
+wait 300
+shot w18
+hover 1335 509
+wait 300
+shot w19
+hover 1438 509
+wait 300
+shot w20
+hover 1231 626
+wait 300
+shot w21
+hover 1335 626
+wait 300
+shot w22
+hover 1438 626
+wait 300
+shot w23
+hover 1231 743
+wait 300
+shot w24
+hover 1335 743
+wait 300
+shot w25
+hover 1438 743
+wait 300
+shot w26
+hover 1231 860
+wait 300
+shot w27
+click 658 253
+hover 1700 1000
+wait 400
+hover 538 392
+wait 300
+shot a00
+hover 642 392
+wait 300
+shot a01
+hover 746 392
+wait 300
+shot a02
+hover 538 509
+wait 300
+shot a03
+hover 884 392
+wait 300
+shot a04
+hover 988 392
+wait 300
+shot a05
+hover 1092 392
+wait 300
+shot a06
+hover 884 509
+wait 300
+shot a07
+hover 988 509
+wait 300
+shot a08
+hover 1092 509
+wait 300
+shot a09
+hover 884 626
+wait 300
+shot a10
+hover 988 626
+wait 300
+shot a11
+hover 1092 626
+wait 300
+shot a12
+hover 884 743
+wait 300
+shot a13
+hover 1231 392
+wait 300
+shot a14
+hover 1335 392
+wait 300
+shot a15
+hover 1438 392
+wait 300
+shot a16
+hover 1231 509
+wait 300
+shot a17
+hover 1335 509
+wait 300
+shot a18
+hover 1438 509
+wait 300
+shot a19
+hover 1231 626
+wait 300
+shot a20
+hover 1335 626
+wait 300
+shot a21
+hover 1438 626
+wait 300
+shot a22
+hover 1231 743
+wait 300
+shot a23
+hover 1335 743
+wait 300
+shot a24
+hover 1438 743
+wait 300
+shot a25
+hover 1231 860
+wait 300
+shot a26
+hover 1335 860
+wait 300
+shot a27
+click 763 253
+hover 1700 1000
+wait 500
+shot 11_survival
+click 886 253
+hover 1700 1000
+wait 500
+shot 12_gadgets
+click 555 197
+hover 1700 1000
+wait 700
+shot 13_herobuilder

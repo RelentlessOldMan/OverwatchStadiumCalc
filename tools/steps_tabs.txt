@@ -1,0 +1,13 @@
+click 675 197
+click 763 253
+hover 1700 1000
+wait 500
+shot 11_survival
+click 886 253
+hover 1700 1000
+wait 500
+shot 12_gadgets
+click 555 197
+hover 1700 1000
+wait 700
+shot 13_herobuilder

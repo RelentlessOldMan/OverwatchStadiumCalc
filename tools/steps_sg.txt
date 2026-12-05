@@ -1,0 +1,144 @@
+click 675 197
+click 763 253
+hover 1700 1000
+wait 400
+hover 538 392
+wait 300
+shot s00
+hover 642 392
+wait 300
+shot s01
+hover 746 392
+wait 300
+shot s02
+hover 538 509
+wait 300
+shot s03
+hover 642 509
+wait 300
+shot s04
+hover 746 509
+wait 300
+shot s05
+hover 538 626
+wait 300
+shot s06
+hover 642 626
+wait 300
+shot s07
+hover 884 392
+wait 300
+shot s08
+hover 988 392
+wait 300
+shot s09
+hover 1092 392
+wait 300
+shot s10
+hover 884 509
+wait 300
+shot s11
+hover 988 509
+wait 300
+shot s12
+hover 1092 509
+wait 300
+shot s13
+hover 884 626
+wait 300
+shot s14
+hover 988 626
+wait 300
+shot s15
+hover 1092 626
+wait 300
+shot s16
+hover 884 743
+wait 300
+shot s17
+hover 1231 392
+wait 300
+shot s18
+hover 1335 392
+wait 300
+shot s19
+hover 1438 392
+wait 300
+shot s20
+hover 1231 509
+wait 300
+shot s21
+hover 1335 509
+wait 300
+shot s22
+hover 1438 509
+wait 300
+shot s23
+hover 1231 626
+wait 300
+shot s24
+hover 1335 626
+wait 300
+shot s25
+hover 1438 626
+wait 300
+shot s26
+hover 1231 743
+wait 300
+shot s27
+hover 1335 743
+wait 300
+shot s28
+hover 1438 743
+wait 300
+shot s29
+hover 1231 860
+wait 300
+shot s30
+click 886 253
+hover 1700 1000
+wait 400
+hover 538 392
+wait 300
+shot g00
+hover 642 392
+wait 300
+shot g01
+hover 746 392
+wait 300
+shot g02
+hover 538 509
+wait 300
+shot g03
+hover 884 392
+wait 300
+shot g04
+hover 988 392
+wait 300
+shot g05
+hover 1092 392
+wait 300
+shot g06
+hover 1231 392
+wait 300
+shot g07
+hover 1335 392
+wait 300
+shot g08
+hover 1438 392
+wait 300
+shot g09
+hover 1231 509
+wait 300
+shot g10
+hover 1335 509
+wait 300
+shot g11
+hover 1438 509
+wait 300
+shot g12
+hover 1231 626
+wait 300
+shot g13
+click 536 253
+hover 1700 1000
