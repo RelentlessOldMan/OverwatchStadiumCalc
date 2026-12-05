@@ -38,7 +38,7 @@
     return {scen, name: SCEN[scen].name, unit: SCEN[scen].unit, sub: SCEN[scen].sub};
   }
 
-  let P, O, R, rKey = '';
+  let P, O, R, rKey = '', RD, rdKey = '';
   function compute() {
     P = params(); O = objective();
     const key = JSON.stringify([$('hero').value, P, O]);
@@ -47,6 +47,13 @@
     R = search(hero(), P, O);
     rKey = key;
     $('status').textContent = `Searched ${fmt(R.count)} candidate builds in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
+  }
+  // Sustained DPS scenario that matches the Chaingun checkbox, and the best builds for it (to compare against)
+  function susScen() { return $('optCg').checked ? 3 : 2; }
+  function susSearch() {
+    const key = JSON.stringify([$('hero').value, P, susScen()]);
+    if (key !== rdKey) { RD = search(hero(), P, {scen: susScen()}); rdKey = key; }
+    return RD;
   }
 
   function render() {
@@ -76,8 +83,18 @@
       }
     }
     const stats = `WP ${b.st[0]}% · AS ${b.st[1]}% · AP ${b.st[4]}% · magazine ${b.mag}` + (b.st[5] && !O.stat && SCEN[O.scen].visor ? ` · +${b.st[5]}% WP from Hardlight in the visor` : '');
+    // every build type also shows the build's sustained DPS (what it does once the visor is over)
+    let dps = '';
+    if (O.scen !== susScen()) {
+      const st = new Float64Array(NF), out = new Float64Array(SCEN.length);
+      for (const it of b.its) { const v = itemVec(it, P); for (let f = 0; f < NF; f++) st[f] += v[f]; }
+      evalAll(st, P, out);
+      const s = out[susScen()], d = susSearch().at(money).score;
+      dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}, ` +
+        `${Math.round(100 * s / d)}% of the best sustained-DPS build for this money (${f1(d)} DPS).`;
+    }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
-      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + next;
+      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
   }
 
   function renderTable() {
