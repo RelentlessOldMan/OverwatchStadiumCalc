@@ -1,5 +1,5 @@
 {
-  "hero": "Juno",
+  "hero": "Juno", "role": "Support",
   "captured": "2026-12-05",
   "base": {
     "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
@@ -8,18 +8,15 @@
     "lifeFree": 3500,
     "outputs": [
       {
-        "key": "torp",
-        "name": "Pulsar Torpedoes (glass cannon)",
-        "weapon": 0,
-        "note": "Juno: all-in on Pulsar Torpedoes, which scale with Ability Power and cooldown reduction (the scopes on Vanadium Injection list Pulsar Torpedoes for both). The same build maximizes their healing and their damage, since both come from the same hits. Pulsar Plus adds a charge but not more torpedoes per minute over a long fight; Cosmic Coolant’s cooldown cut per extra target isn’t counted."
-      },
-      {
         "key": "mix",
         "name": "Mediblaster + Torpedoes",
         "weapon": 60,
         "note": "Juno mixed: assumes the Mediblaster gives about 60% of your healing and damage with no items and the torpedoes the rest. That share is a rough guess (the armory shows no base numbers); change it to suit how you play."
       }
-    ]
+    ],
+    "outNotes": {
+      "ability": "Juno: Max Ability Output is the all-in Pulsar Torpedoes, which scale with Ability Power and cooldown reduction (the scopes on Vanadium Injection list Pulsar Torpedoes for both). The same build maximizes their healing and their damage, since both come from the same hits. Pulsar Plus adds a charge but not more torpedoes per minute over a long fight; Cosmic Coolant’s cooldown cut per extra target isn’t counted."
+    }
   },
   "powers": [
     {"name": "Fission Chamber", "text": "While affected by [Hyper Ring], [Mediblaster] fires continuously."},

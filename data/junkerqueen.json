@@ -1,5 +1,5 @@
 {
-  "hero": "Junker Queen",
+  "hero": "Junker Queen", "role": "Tank",
   "captured": "2026-12-05",
   "base": {
     "_note": "Life 575 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",

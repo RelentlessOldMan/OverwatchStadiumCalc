@@ -1,5 +1,5 @@
 {
-  "hero": "Pharah",
+  "hero": "Pharah", "role": "Damage",
   "captured": "2026-12-05",
   "base": {
     "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
@@ -8,18 +8,15 @@
     "lifeFree": 3500,
     "outputs": [
       {
-        "key": "rockets",
-        "name": "Pure DPS (rockets)",
-        "weapon": 100,
-        "note": "Pharah pure DPS: Rocket Launcher damage per second, which scales with Weapon Power and Attack Speed (the scopes on Vanadium Injection). Ammo, reloads and splash radius aren’t counted; Precision Targeting’s ammo refund and Blast Enhancer’s bigger radius are worth more than this shows if you land direct hits."
-      },
-      {
         "key": "all",
-        "name": "Rockets + abilities",
+        "name": "Rockets + Abilities",
         "weapon": 85,
         "note": "Pharah rockets plus Concussive Blast damage: Concussive Blast scales with Ability Power and cooldown reduction. Rockets are taken to give about 85% of your damage with no items; that share is a rough guess, so change it to suit your powers (Launch Vector and Triple Volley push it toward abilities)."
       }
-    ]
+    ],
+    "outNotes": {
+      "weapon": "Pharah: Max Weapon Output is pure rocket DPS: Rocket Launcher damage per second, which scales with Weapon Power and Attack Speed (the scopes on Vanadium Injection). Ammo, reloads and splash radius aren’t counted; Precision Targeting’s ammo refund and Blast Enhancer’s bigger radius are worth more than this shows if you land direct hits."
+    }
   },
   "powers": [
     {"name": "Evasive Maneuvers", "text": "After using [Jump Jet], [Concussive Blast] gains homing and hinders enemies for 1.5s on direct hit."},

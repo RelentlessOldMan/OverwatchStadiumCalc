@@ -41,7 +41,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-tr.chg td{background:var(--hi)}
+tr.same td{opacity:.45}
+.chip.new{box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:600}
+.chip.sold{background:none;color:var(--muted);text-decoration:line-through}
 .bar{height:6px;background:var(--accent);border-radius:3px;margin-top:4px;opacity:.75}
 svg text{fill:var(--muted);font-size:11px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;margin-top:6px}
@@ -63,13 +65,16 @@ details summary{cursor:pointer;font-weight:600}
 
 <div class="panel" id="picker">
   <div class="form">
+    <label>Role<select id="role"><option value="">All</option><option>Tank</option><option>Damage</option><option>Support</option></select></label>
     <label>Hero<select id="hero"></select></label>
     <label>Build type<select id="obj">
-      <option value="dps">Max DPS</option><option value="wp">Max Weapon Power</option>
-      <option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option>
+      <optgroup id="heroGroup" label="This hero">
+      <option value="dps">Max DPS</option>
+      <option value="stall" class="stallObj">Max Stall (Ice Block)</option><option value="stallLife" class="stallObj">Stall + Health</option></optgroup>
+      <optgroup label="Every hero">
       <option value="life">Max Health</option>
-      <option value="stall" class="stallObj">Max Stall (ice block)</option><option value="stallLife" class="stallObj">Stall + Health</option>
-      <option value="out:weapon">Max weapon output</option><option value="out:ability">Max ability output</option></select></label>
+      <option value="out:weapon">Max Weapon Output</option><option value="out:ability">Max Ability Output</option>
+      <option value="wp">Max Weapon Power</option><option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></optgroup></select></label>
     <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
     <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
     <label class="chk dpsHero"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
@@ -115,8 +120,8 @@ details summary{cursor:pointer;font-weight:600}
 </div>
 
 <h2 id="tableTitle">Best build for each budget</h2>
+<div class="note">Each row shows what changes from the row above: <span class="chip new" style="--c:transparent">outlined</span> items are new, <span class="chip sold" style="--c:transparent">struck-through</span> ones are sold, and dimmed rows are the same build as above (more money doesn't help there). Your current money is marked with ▶. When two builds tie, the cheaper one is shown. "Cost" is what the listed items cost, which can be less than the budget.</div>
 <div class="panel scroll"><table id="budget"></table></div>
-<div class="note">Highlighted rows are where the best build changes. Your current money is marked with ▶. When two builds tie, the cheaper one is shown. "Cost" is what the listed items cost, which can be less than the budget.</div>
 
 <div class="dpsHero">
 <h2>Quick compare</h2>
@@ -128,7 +133,7 @@ details summary{cursor:pointer;font-weight:600}
 <div class="panel">
 <ul class="notes">
   <li><b>Max Health:</b> base Life plus every item's Health, Armor and Shields, times (1 + the sum of every "% Health, Armor, Shields" item). The % items add together. Life also goes up about 1 per 1,000 credits the build costs above 3,500, whatever the items are (measured in the armory; Ability Power by itself adds nothing). The armory's hover previews leave that out, so they read lower than what you get after buying. <span id="lifeAPNote"></span> Overhealth, conversions (Vishkar Condensor, Vital-E-Tee) and conditional Life (e.g. Vanadium Injection at full ult) aren't counted.</li>
-  <li><b>Output build types</b> (Max weapon output, Max ability output, and each hero's own ones, such as Juno's torpedoes or Moira's healing): an index where 100 is the hero with no items. Weapon output grows with (1 + WP)(1 + AS); ability output with (1 + AP) × (uses per second), taken as 1 ÷ (1 − cooldown reduction), which is right when the cooldown is most of the ability's cycle. The armory doesn't show the heroes' weapon or ability numbers, so a mixed build needs the weapon's share of the output with no items; each hero's own build types start from an estimate (see the note under the build), and you can change it. WP, AS and AP cap at 100% each. Ammo, reloads, crits, cast times, item effects that depend on the target, overhealth, and gadget activations are left out. When builds tie, the one with more item Health wins. <span id="outNote"></span></li>
+  <li><b>Output build types</b> (Max Weapon Output, Max Ability Output, and each hero's own mixes of the two, such as Juno's Mediblaster + Torpedoes): an index where 100 is the hero with no items. Weapon output grows with (1 + WP)(1 + AS); ability output with (1 + AP) × (uses per second), taken as 1 ÷ (1 − cooldown reduction), which is right when the cooldown is most of the ability's cycle. The armory doesn't show the heroes' weapon or ability numbers, so a mixed build needs the weapon's share of the output with no items; each hero's own build types start from an estimate (see the note under the build), and you can change it. WP, AS and AP cap at 100% each. Ammo, reloads, crits, cast times, item effects that depend on the target, overhealth, and gadget activations are left out. When builds tie, the one with more item Health wins. <span id="outNote"></span></li>
   <li><b>Gadgets:</b> only their passive stats count (Health, Shields, cooldown reduction and so on). What they do when activated ("On Use") isn't modelled.</li>
   <li class="stallOpt"><b>Max Stall:</b> the share of the time Mei spends in the ice block if she uses Cryo-Freeze as soon as it's ready: duration ÷ (duration + cooldown). It uses the live Overwatch numbers (4s block, 12s cooldown starting when the block ends), because the armory doesn't show them; they haven't been measured in Stadium yet. Meicicle adds 25% duration and cooldown-reduction items add together. When two builds tie, the one with more Health wins.</li>
   <li class="stallOpt"><b>Stall + Health:</b> how long enemies need to kill you if damage only lands while you're out of the block: Life ÷ (1 − share of time in the block). It trades Health against block time in one number. A build in the block 40% of the time with 600 Life scores 1,000.</li>

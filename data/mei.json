@@ -1,5 +1,5 @@
 {
-  "hero": "Mei",
+  "hero": "Mei", "role": "Damage",
   "captured": "2026-12-05, Stadium Range Armory (screenshots in shots/mei/)",
   "base": {
     "_note": "Life 300 from the armory stat bar. Life also rises lifePerK per 1,000 credits of build cost above lifeFree, inside the % multiplier (fitted to 27 armory readings, all within 1; AP itself adds nothing: ten AP-only items from 1,000 to 52,000 credits tracked cost, not AP). Weapon numbers (Endothermic Blaster stream and icicle) are not shown in the armory and are not measured yet, so there is no DPS model.",

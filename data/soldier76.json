@@ -1,5 +1,5 @@
 {
-  "hero": "Soldier: 76",
+  "hero": "Soldier: 76", "role": "Damage",
   "captured": "2026-12-05, Stadium Range Armory (screenshots in shots/)",
   "base": {
     "_note": "Not shown in the armory. Damage 18 confirmed in the range; reload not affected by Attack Speed (observed). Fire rate 9.0/s and reload 1.55s (last shot to next shot minus one shot interval) measured from a 60fps recording of the ammo counter, 5 magazines.",

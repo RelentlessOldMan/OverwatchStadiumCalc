@@ -22,6 +22,11 @@ def known_names():
     return sorted(names)
 
 
+ROLE = {**dict.fromkeys('dva doomfist hazard junkerqueen orisa ramattra reinhardt sigma winston zarya'.split(), 'Tank'),
+        **dict.fromkeys('ashe cassidy freja genji junkrat mei pharah reaper soldier76 sojourn torbjorn tracer'.split(), 'Damage'),
+        **dict.fromkeys('ana brigitte jetpackcat juno kiriko lucio mercy moira wuyang zenyatta'.split(), 'Support')}
+
+
 def title(s):
     words = s.lower().split(' ')
     out = []
@@ -63,7 +68,7 @@ def main(src, hero, out):
             r['model'] = {'cond': COND[r['name']]}
         recs.append(r)
     old = json.load(open(out, encoding='utf-8')) if os.path.exists(out) else {}
-    d = {'hero': hero, 'captured': old.get('captured') or datetime.date.today().isoformat(),
+    d = {'hero': hero, 'role': old.get('role') or ROLE.get(re.sub(r'\W', '', hero.lower())), 'captured': old.get('captured') or datetime.date.today().isoformat(),
          'base': old.get('base') or {
              '_note': f"Life {pw['life']} from the armory stat bar. Weapon and ability numbers are not shown in the armory "
                       "and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work "

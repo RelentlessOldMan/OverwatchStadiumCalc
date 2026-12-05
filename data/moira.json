@@ -1,5 +1,5 @@
 {
-  "hero": "Moira",
+  "hero": "Moira", "role": "Support",
   "captured": "2026-12-05",
   "base": {
     "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
@@ -8,22 +8,10 @@
     "lifeFree": 3500,
     "outputs": [
       {
-        "key": "heal",
-        "name": "Max healing",
-        "weapon": 65,
-        "note": "Moira healing: Biotic Grasp’s healing spray scales with Weapon Power and Attack Speed, Biotic Orb with Ability Power and cooldown reduction (the scopes on Vanadium Injection). With no items the spray is taken to give about 65% of your healing and the healing orb 35% (live-game numbers: about 70 healing a second against a 300-point orb every 8s); the armory shows no base numbers, so change the share if you lean on orbs more. Coalescence (your ult) isn’t counted."
-      },
-      {
-        "key": "dmg",
-        "name": "Max damage",
-        "weapon": 70,
-        "note": "Moira damage: the Biotic Grasp beam scales with Weapon Power and Attack Speed, the damage orb with Ability Power and cooldown reduction. With no items the beam is taken to give about 70% of your damage and the orb 30% (live-game numbers: about 65 damage a second against a 200-point orb every 8s). Coalescence (your ult) isn’t counted."
-      },
-      {
         "key": "mix",
-        "name": "Healing + damage",
+        "name": "Healing + Damage",
         "weapon": 67,
-        "note": "Moira mixed: half healing, half damage, which puts the weapon share between the two (about 67%). Healing and damage scale with the same stats, so this build is close to both of the others."
+        "note": "Moira: Biotic Grasp (healing spray and damage beam) scales with Weapon Power and Attack Speed, Biotic Orb with Ability Power and cooldown reduction (the scopes on Vanadium Injection). With no items Grasp is taken to give about two thirds of your output and the orbs a third (live-game numbers: about 70 healing or 65 damage a second, against a 300-point healing or 200-point damage orb every 8s). Healing and damage scale with the same stats, so a healing-only (65%) or damage-only (70%) share gives the same builds; change the share if you lean on orbs more. Coalescence (your ult) isn’t counted."
       }
     ]
   },
