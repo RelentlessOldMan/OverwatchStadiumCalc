@@ -31,6 +31,8 @@ p.lead{color:var(--muted);margin:0 0 18px}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
 .form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
 .form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opts label{display:flex;align-items:center;gap:8px;font-size:13px}
 select,input[type=number]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);width:100%}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -76,9 +78,11 @@ details summary{cursor:pointer;font-weight:600}
       <option value="out:weapon">Max Weapon Output</option><option value="out:ability">Max Ability Output</option>
       <option value="wp">Max Weapon Power</option><option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></optgroup></select></label>
     <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
+    <label class="outMix">Weapon share of output with no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
+  </div>
+  <div class="opts">
     <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
     <label class="chk dpsHero"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
-    <label class="outMix">Weapon share of output with no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
     <label class="chk outOpt"><input type="checkbox" id="optCond" checked> Count conditional AP (Superflexor stacks, Vitality Amplifier above half Life, Charged Plating after your first ult)</label>
     <label class="chk lifeOpt"><input type="checkbox" id="optLifeAP"> <span id="lifeAPText"></span></label>
   </div>
