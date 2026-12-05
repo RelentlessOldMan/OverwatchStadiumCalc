@@ -54,7 +54,8 @@ function evalAll(st, P, out) {
     out[1] = P.dmg * (vm * n + 0.005 * stackSum(S0, n, P.discrete)) + kit;
   }
   // sustained
-  const critMul = 1 + (P.hs / 100) * (P.critMult + st[3] / 100 - 1);
+  // only hits do damage (Chaingun stacks build on every shot fired); headshot % is a share of the hits
+  const critMul = (P.acc === undefined ? 1 : P.acc / 100) * (1 + (P.hs / 100) * (P.critMult + st[3] / 100 - 1));
   const cycle = M / r + P.reload;
   out[2] = P.dmg * critMul * wpm * M / cycle;
   out[3] = P.dmg * critMul * (wpm * M + 0.005 * stackSum(0, M, true)) / cycle;

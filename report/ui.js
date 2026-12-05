@@ -11,7 +11,7 @@
   const statsText = it => Object.entries(it.stats).map(([k, v]) => `${LAB[k] || k} ${v}${['hp', 'armor', 'shields'].includes(k) ? '' : '%'}`).join(', ');
   const chips = its => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['hero', 'obj', 'money', 'optVisor', 'optCg'];
+  const PREFS = ['hero', 'obj', 'money', 'optVisor', 'optCg', 'acc'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
@@ -21,13 +21,13 @@
   }
 
   $('hero').innerHTML = Object.entries(HEROES).map(([k, h]) => `<option value="${k}">${esc(h.hero)}</option>`).join('');
-  ['hero', 'obj', 'money'].forEach(k => { const v = $(k).dataset.saved; if (v !== undefined && [...($(k).options || [{value: v}])].some(o => o.value === v)) $(k).value = v; });
+  ['hero', 'obj', 'money', 'acc'].forEach(k => { const v = $(k).dataset.saved; if (v !== undefined && [...($(k).options || [{value: v}])].some(o => o.value === v)) $(k).value = v; });
 
   const hero = () => HEROES[$('hero').value];
   function params() {
     const num = id => parseFloat($(id).value);
     return {dmg: num('dmg'), rate: num('rate'), mag: num('mag'), reload: num('reload'), window: num('window'),
-      slots: Math.max(1, Math.min(6, num('slots') | 0)), hs: num('hs') || 0, critMult: num('critMult'), step: Math.max(250, num('step') || 5000),
+      slots: Math.max(1, Math.min(6, num('slots') | 0)), hs: num('hs') || 0, acc: isNaN(num('acc')) ? 100 : Math.max(0, Math.min(100, num('acc'))), critMult: num('critMult'), step: Math.max(250, num('step') || 5000),
       discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked};
   }
   function objective() {
@@ -70,10 +70,10 @@
     const money = Math.max(0, parseFloat($('money').value) || 0);
     const e = R.at(money), b = buildInfo(R, e.combo, P);
     $('buyTitle').textContent = `${O.name}: buy these with ${fmt(money)}`;
-    $('buy').innerHTML = '<tr><th>Item</th><th>Tab</th><th class="n">Cost</th><th>Stats</th><th>Effect</th></tr>' +
-      (b.its.length ? b.its.map(it => `<tr><td><span class="chip ${it.tab}">${esc(it.name)}</span></td><td>${it.tab}${it.gadget ? ' (gadget)' : ''}</td>
+    $('buy').innerHTML = '<tr><th>Item</th><th>Rarity</th><th>Tab</th><th class="n">Cost</th><th>Stats</th><th>Effect</th></tr>' +
+      (b.its.length ? b.its.map(it => `<tr><td><span class="chip ${it.tab}">${esc(it.name)}</span></td><td class="r-${it.rarity}">${it.rarity}</td><td>${it.tab}${it.gadget ? ' (gadget)' : ''}</td>
         <td class="n">${fmt(it.cost)}</td><td>${statsText(it)}</td><td style="color:var(--muted)">${esc(it.effect || '')}</td></tr>`).join('')
-        : '<tr><td colspan="5">Nothing useful is affordable yet.</td></tr>');
+        : '<tr><td colspan="6">Nothing useful is affordable yet.</td></tr>');
     const best = R.res[R.nb - 1].score;
     let next = '';
     for (let bin = Math.floor(money / R.BIN) + 1; bin < R.nb; bin++) {
@@ -90,8 +90,10 @@
       for (const it of b.its) { const v = itemVec(it, P); for (let f = 0; f < NF; f++) st[f] += v[f]; }
       evalAll(st, P, out);
       const s = out[susScen()], d = susSearch().at(money).score;
-      dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}, ` +
-        `${Math.round(100 * s / d)}% of the best sustained-DPS build for this money (${f1(d)} DPS).`;
+      const what = O.stat ? STAT_NAME[O.stat] : 'the visor burst';
+      dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}. ` +
+        (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
+          ` (${O.stat ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
     }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
       `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;

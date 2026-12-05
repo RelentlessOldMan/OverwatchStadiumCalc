@@ -13,6 +13,8 @@
   --accent:#f08a3e;--good:#4cc27e;--w:#f08a3e;--a:#a88bf0;--s:#4cc27e;--g:#5aa5f0;--hi:#2b2118;--chip:#232830}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.r-Common{color:var(--s);font-weight:600}.r-Rare{color:var(--g);font-weight:600}.r-Epic{color:var(--a);font-weight:600}
+#buy{table-layout:fixed;min-width:760px}#buy th:nth-child(1){width:26%}#buy th:nth-child(2){width:9%}#buy th:nth-child(3){width:11%}#buy th:nth-child(4){width:8%}#buy th:nth-child(5){width:22%}
 main{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
 h1{font-size:26px;margin:0 0 4px}
 h2{font-size:19px;margin:36px 0 10px}
@@ -83,7 +85,8 @@ details summary{cursor:pointer;font-weight:600}
     <label>Reload time (s)<input type="number" id="reload" value="1.55" step="0.05"></label>
     <label>Visor window (s)<input type="number" id="window" value="0.5" step="0.05"></label>
     <label>Item slots<input type="number" id="slots" value="6" min="1" max="6"></label>
-    <label>Headshot % (sustained only)<input type="number" id="hs" value="0" min="0" max="100"></label>
+    <label>Accuracy % (sustained only)<input type="number" id="acc" value="100" min="0" max="100"></label>
+    <label>Headshot % of hits (sustained only)<input type="number" id="hs" value="0" min="0" max="100"></label>
     <label>Crit multiplier<input type="number" id="critMult" value="2" step="0.1"></label>
     <label>Budget table step<input type="number" id="step" value="5000" step="500"></label>
     <label class="chk"><input type="checkbox" id="discrete"> Whole shots in visor window</label>
@@ -115,7 +118,7 @@ details summary{cursor:pointer;font-weight:600}
   <li>Weapon damage per shot = base × (1 + WP% / 100). Fire rate = base × (1 + AS% / 100). Magazine = base × (1 + ammo% / 100), rounded down. Reload is a fixed time that AS doesn't change.</li>
   <li><b>Super Visor:</b> rifle damage dealt in the window (0.5s by default) after Helix. Tactical Visor auto-aims at the body, so every shot hits and none crit. The rocket's own damage isn't counted. No Visor Needed is excluded because it removes the auto-aim.</li>
   <li><b>Chaingun:</b> each shot adds +0.5% WP for later shots (up to 100 stacks, +50%). Firing Helix doesn't reset the stacks (checked in game), so the visor is assumed to come at the end of a full magazine: stacks = magazine − shots in the window, up to 100. Reloading or letting go of the trigger resets the stacks immediately (checked in game), so the visor build assumes you keep holding fire through Helix.</li>
-  <li><b>Sustained DPS:</b> (magazine × damage) ÷ (time to empty + reload), all shots hitting. Headshot % uses the crit multiplier plus any crit damage from items (Eye of the Spider +10%, No Visor Needed +15%).</li>
+  <li><b>Sustained DPS:</b> (magazine × damage) ÷ (time to empty + reload), times Accuracy % (the visor's auto-aim always hits, so accuracy doesn't apply there). Chaingun stacks are assumed to build on every shot fired, hit or miss. Headshot % uses the crit multiplier plus any crit damage from items (Eye of the Spider +10%, No Visor Needed +15%).</li>
   <li><b>Effects that are counted:</b>
     <ul>
       <li>Weapon Jammer's on-hit +10% AS (always on while you're hitting).</li>
