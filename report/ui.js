@@ -5,13 +5,13 @@
   const f1 = n => n.toFixed(1);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const COLORS = ['#e0702a', '#8a5cf0', '#c03a8a', '#2a8fd4', '#2aa86a'];
-  const STAT_NAME = {wp: 'Weapon Power', as: 'Attack Speed', ap: 'Ability Power'};
+  const STAT_NAME = {wp: 'Weapon Power', as: 'Attack Speed', ap: 'Ability Power', life: 'Health'};
   const LAB = {wp: 'WP', as: 'AS', ap: 'AP', cdr: 'CDR', ammo: 'Ammo', hp: 'Health', armor: 'Armor', shields: 'Shields', ms: 'Move',
-    wls: 'Wpn lifesteal', als: 'Abil lifesteal', crit: 'Crit dmg', ultcost: 'Ult cost', startult: 'Start ult'};
-  const statsText = it => Object.entries(it.stats).map(([k, v]) => `${LAB[k] || k} ${v}${['hp', 'armor', 'shields'].includes(k) ? '' : '%'}`).join(', ');
+    wls: 'Wpn lifesteal', als: 'Abil lifesteal', crit: 'Crit dmg', ultcost: 'Ult cost', startult: 'Start ult', lifepct: 'Health, Armor, Shields'};
+  const statsText = it => Object.entries(it.stats).map(([k, v]) => k === 'lifepct' ? `${v}% ${LAB[k]}` : `${LAB[k] || k} ${v}${['hp', 'armor', 'shields'].includes(k) ? '' : '%'}`).join(', ');
   const chips = its => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['hero', 'obj', 'money', 'optVisor', 'optCg', 'acc'];
+  const PREFS = ['hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'acc', 'optCond'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
@@ -21,17 +21,43 @@
   }
 
   $('hero').innerHTML = Object.entries(HEROES).map(([k, h]) => `<option value="${k}">${esc(h.hero)}</option>`).join('');
+  // each hero's own output build types (base.outputs: {key, name, weapon share %, note}) go first in the list
+  function heroObjs(h) {
+    $('obj').querySelectorAll('.heroObj').forEach(o => o.remove());
+    const first = $('obj').firstChild;
+    for (const o of h.base.outputs || []) {
+      const el = document.createElement('option');
+      el.value = 'out:' + o.key; el.textContent = o.name; el.className = 'heroObj';
+      $('obj').insertBefore(el, first);
+    }
+  }
+  const outDef = () => (HEROES[$('hero').value].base.outputs || []).find(o => 'out:' + o.key === $('obj').value);
+  heroObjs(HEROES[$('hero').dataset.saved] || HEROES[$('hero').value]);
   ['hero', 'obj', 'money', 'acc'].forEach(k => { const v = $(k).dataset.saved; if (v !== undefined && [...($(k).options || [{value: v}])].some(o => o.value === v)) $(k).value = v; });
 
   const hero = () => HEROES[$('hero').value];
+  // only heroes with measured weapon numbers get the DPS model (Soldier for now)
+  const hasDps = () => hero().base.damage !== undefined;
+  // only heroes with Cryo-Freeze numbers get the stall build types (Mei)
+  const hasStall = () => !!hero().base.cube;
+  // a power that adds % Max Life per 1% Ability Power (Mei's Permafrost)
+  const lifeAPPower = () => (hero().powers || []).find(p => p.model && p.model.lifePerAP);
   function params() {
     const num = id => parseFloat($(id).value);
     return {dmg: num('dmg'), rate: num('rate'), mag: num('mag'), reload: num('reload'), window: num('window'),
       slots: Math.max(1, Math.min(6, num('slots') | 0)), hs: num('hs') || 0, acc: isNaN(num('acc')) ? 100 : Math.max(0, Math.min(100, num('acc'))), critMult: num('critMult'), step: Math.max(250, num('step') || 5000),
-      discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked};
+      discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked,
+      cond: $('optCond').checked, life: hero().base.life, lifePerK: hero().base.lifePerK, lifeFree: hero().base.lifeFree, lifePerAP: lifeAPPower() && $('optLifeAP').checked ? lifeAPPower().model.lifePerAP : 0,
+      cubeDur: hasStall() ? hero().base.cube.dur : 0, cubeCd: hasStall() ? hero().base.cube.cd : 0};
   }
   function objective() {
     const o = $('obj').value;
+    if (o === 'life') return {life: true, name: 'Max Health', unit: 'Life'};
+    if (o === 'stall') return {stall: 1, name: 'Max Stall', unit: '% in ice block'};
+    if (o === 'stallLife') return {stall: 2, name: 'Stall + Health', unit: 'effective Life'};
+    if (o === 'out:weapon') return {out: 1, name: 'Max weapon output', unit: 'output'};
+    if (o === 'out:ability') return {out: 0, name: 'Max ability output', unit: 'output'};
+    if (o.startsWith('out:')) { const d = outDef(); return {out: Math.max(0, Math.min(100, parseFloat($('outW').value) || 0)) / 100, name: d ? d.name : o, unit: 'output'}; }
     if (o !== 'dps') return {stat: o, name: 'Max ' + STAT_NAME[o], unit: '% ' + o.toUpperCase()};
     const v = $('optVisor').checked, cg = $('optCg').checked;
     const scen = v ? (cg ? 1 : 0) : (cg ? 3 : 2);
@@ -57,14 +83,36 @@
   }
 
   function render() {
+    const h = hero(), dpsHero = hasDps(), lp = lifeAPPower();
+    $('h1').textContent = `${h.hero} Stadium Builds`;
+    document.title = `${h.hero} Builds`;
+    $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
+    if (!dpsHero && $('obj').value === 'dps') $('obj').value = 'life';
+    $('obj').querySelectorAll('.stallObj').forEach(o => o.hidden = !hasStall());
+    if (!hasStall() && $('obj').value.startsWith('stall')) $('obj').value = 'life';
+    if (!$('obj').value) $('obj').value = 'life';
+    const isOut = $('obj').value.startsWith('out:'), od = outDef();
+    document.querySelectorAll('.outOpt').forEach(el => el.style.display = isOut ? '' : 'none');
+    document.querySelectorAll('.outMix').forEach(el => el.style.display = od ? '' : 'none');
+    $('outNote').textContent = (h.base.outputs || []).map(o => `${o.name}: ${o.note}`).join(' ');
     const isDps = $('obj').value === 'dps';
     document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = isDps ? '' : 'none');
+    document.querySelectorAll('.dpsHero').forEach(el => el.style.display = dpsHero ? '' : 'none');
+    document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
+    document.querySelectorAll('.stallOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
+    $('lifeAPText').textContent = lp ? `I have ${lp.name} (+${lp.model.lifePerAP}% Max Life per 1% AP)` : '';
+    $('lifeAPNote').textContent = lp ? `With ${lp.name}, every 1% Ability Power adds ${lp.model.lifePerAP}% Max Life, added to the same percentage as the % items (checked in the armory).` : '';
     compute();
     savePrefs();
-    renderBuy(); renderTable(); renderSplit(); renderCmp();
+    renderBuy(); renderTable();
+    if (dpsHero) { renderSplit(); renderCmp(); }
   }
 
-  function scoreText(score) { return O.stat ? `${score}% ${O.stat.toUpperCase()}` : `${f1(score)} ${O.unit}`; }
+  const scoreNum = s => O.stat ? String(s) : O.life || O.stall === 2 ? fmt(Math.round(s)) : f1(s);
+  function scoreText(score) {
+    return O.stat ? `${score}% ${O.stat.toUpperCase()}` : O.stall === 1 ? `${f1(score)}% of the time in the ice block` :
+      O.out !== undefined ? `output ${f1(score)} (100 = no items, so ${f1(score / 100)}× the base)` : `${scoreNum(score)} ${O.unit}`;
+  }
 
   function renderBuy() {
     const money = Math.max(0, parseFloat($('money').value) || 0);
@@ -77,23 +125,29 @@
     const best = R.res[R.nb - 1].score;
     let next = '';
     for (let bin = Math.floor(money / R.BIN) + 1; bin < R.nb; bin++) {
-      if (R.res[bin].score > e.score + 1e-9) {
+      // Max Stall breaks ties on Health with a tiny amount, which isn't an upgrade worth showing
+      if (R.res[bin].score > e.score + (O.stall === 1 || O.out !== undefined ? 0.05 : 1e-9)) {
         next = `<br>Next upgrade at <b>${fmt(bin * R.BIN)}</b>: ${scoreText(R.res[bin].score)} (+${f1(100 * (R.res[bin].score / e.score - 1))}%).`;
         break;
       }
     }
-    const stats = `WP ${b.st[0]}% · AS ${b.st[1]}% · AP ${b.st[4]}% · magazine ${b.mag}` + (b.st[5] && !O.stat && SCEN[O.scen].visor ? ` · +${b.st[5]}% WP from Hardlight in the visor` : '');
+    const stats = `WP ${b.st[0]}% · AS ${b.st[1]}% · AP ${b.st[4]}%` + (hasDps() ? ` · magazine ${b.mag}` : '') + ` · ${fmt(Math.round(lifeOf(b.st, P)))} Life` +
+      (O.out !== undefined || hasStall() ? ` · cooldown reduction ${b.st[11]}%` : '') +
+      (O.out !== undefined && (b.st[13] || b.st[14]) ? ` · +${b.st[13] + b.st[14]}% conditional ${b.st[13] ? 'WP' : 'AP'}` : '') +
+      (hasStall() ? ` · ${f1(100 * stallOf(b.st, P))}% in the ice block` : '') +
+      (b.st[5] && O.scen !== undefined && SCEN[O.scen].visor ? ` · +${b.st[5]}% WP from Hardlight in the visor` : '') +
+      (O.out !== undefined && outDef() ? `<br>${esc(outDef().note)}` : '');
     // every build type also shows the build's sustained DPS (what it does once the visor is over)
     let dps = '';
-    if (O.scen !== susScen()) {
+    if (hasDps() && O.scen !== susScen()) {
       const st = new Float64Array(NF), out = new Float64Array(SCEN.length);
       for (const it of b.its) { const v = itemVec(it, P); for (let f = 0; f < NF; f++) st[f] += v[f]; }
       evalAll(st, P, out);
       const s = out[susScen()], d = susSearch().at(money).score;
-      const what = O.stat ? STAT_NAME[O.stat] : 'the visor burst';
+      const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall ? O.name : O.life ? 'Max Health' : 'the visor burst';
       dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
-          ` (${O.stat ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
+          ` (${O.scen === undefined ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
     }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
       `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
@@ -113,11 +167,11 @@
       const here = !marked && money < B + P.step && money >= B;
       if (here) marked = true;
       rows += `<tr class="${prev !== null && key !== prev ? 'chg' : ''}"><td class="n">${here ? '▶ ' : ''}${fmt(B)}</td><td>${chips(info.its)}</td>
-        <td class="n">${fmt(info.cost)}</td><td class="n">${info.st[0]}</td><td class="n">${info.st[1]}</td><td class="n">${info.st[4]}</td><td class="n">${info.mag}</td>
-        <td class="n">${O.stat ? e.score : f1(e.score)}<div class="bar" style="width:${Math.max(2, best ? 100 * e.score / best : 0)}%"></div></td></tr>`;
+        <td class="n">${fmt(info.cost)}</td><td class="n">${info.st[0]}</td><td class="n">${info.st[1]}</td><td class="n">${info.st[4]}</td>${hasDps() ? `<td class="n">${info.mag}</td>` : ''}
+        <td class="n">${scoreNum(e.score)}<div class="bar" style="width:${Math.max(2, best ? 100 * e.score / best : 0)}%"></div></td></tr>`;
       prev = key;
     }
-    $('budget').innerHTML = `<tr><th class="n">Budget</th><th>Items</th><th class="n">Cost</th><th class="n">WP%</th><th class="n">AS%</th><th class="n">AP%</th><th class="n">Mag</th><th class="n">${O.stat ? O.stat.toUpperCase() + '%' : O.unit}</th></tr>` + rows;
+    $('budget').innerHTML = `<tr><th class="n">Budget</th><th>Items</th><th class="n">Cost</th><th class="n">WP%</th><th class="n">AS%</th><th class="n">AP%</th>${hasDps() ? '<th class="n">Mag</th>' : ''}<th class="n">${O.stat ? O.stat.toUpperCase() + '%' : O.stall === 1 ? '% in block' : O.unit}</th></tr>` + rows;
   }
 
   function scoreStats(wp, as, ammo) {
@@ -177,8 +231,13 @@
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 250); };
   document.querySelectorAll('#form input').forEach(i => i.addEventListener('input', later));
-  ['obj', 'optVisor', 'optCg'].forEach(k => $(k).addEventListener('change', render));
-  $('hero').addEventListener('change', () => { renderItems(); render(); });
+  ['optVisor', 'optCg', 'optLifeAP', 'optCond'].forEach(k => $(k).addEventListener('change', render));
+  // picking one of the hero's output types loads its weapon share estimate
+  const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
+  $('obj').addEventListener('change', () => { loadW(); render(); });
+  $('outW').addEventListener('input', later);
+  $('hero').addEventListener('change', () => { const o = $('obj').value; heroObjs(hero()); if ([...$('obj').options].some(x => x.value === o)) $('obj').value = o; loadW(); renderItems(); render(); });
+  loadW();
   $('money').addEventListener('input', later);
   $('splitT').addEventListener('input', renderSplit);
   renderItems();

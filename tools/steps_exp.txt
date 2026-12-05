@@ -1,0 +1,15 @@
+hover 1700 1000
+wait 300
+crop k0 40 180 420 740
+rclick 253 483
+hover 1700 1000
+wait 600
+crop k1 40 180 420 740
+click 675 197
+wait 400
+click 650 253
+wait 400
+click 1438 743
+hover 1700 1000
+wait 700
+crop k2 40 180 420 740

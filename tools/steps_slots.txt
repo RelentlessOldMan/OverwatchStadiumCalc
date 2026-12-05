@@ -1,0 +1,19 @@
+hover 141 483
+wait 400
+shot slot0
+hover 253 483
+wait 400
+shot slot1
+hover 365 483
+wait 400
+shot slot2
+hover 141 577
+wait 400
+shot slot3
+hover 253 577
+wait 400
+shot slot4
+hover 365 577
+wait 400
+shot slot5
+hover 1700 1000

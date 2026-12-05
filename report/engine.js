@@ -8,7 +8,10 @@ const SCEN = [
   {key: 'susCg',    name: 'Sustained DPS + Chaingun',        sub: 'Stacks rebuild every magazine', unit: 'DPS'},
 ];
 // Item vector fields
-const NF = 8; // 0 wp, 1 as, 2 ammo, 3 crit, 4 ap, 5 hardlight wp (visor), 6 kitsune flat, 7 no-visor-needed
+const NF = 15; // 0 wp, 1 as, 2 ammo, 3 crit, 4 ap, 5 hardlight wp (visor), 6 kitsune flat, 7 no-visor-needed,
+                // 8 flat Health + Armor + Shields, 9 % Health, Armor, Shields (% items add together, checked in game),
+                // 10 Life from credits spent (lifePerK per 1,000), 11 ability cooldown reduction %,
+                // 12 % Cryo-Freeze duration, 13 conditional WP, 14 conditional AP (P.cond: Superflexor stacks etc.)
 const STAT_FIELD = {wp: 0, as: 1, ap: 4};
 
 function itemVec(it, P) {
@@ -21,6 +24,15 @@ function itemVec(it, P) {
   v[5] = (P.hardlight && m.afterAbilityWP) || 0;
   v[6] = m.afterAbilityFlat || 0;
   v[7] = m.noVisorAim ? 1 : 0;
+  // Life also rises P.lifePerK per 1,000 credits spent (checked in the armory), folded into the flat Life so the
+  // search's dominance check still holds; field 10 keeps the spend part alone for the free first P.lifeFree credits.
+  v[10] = (P.lifePerK || 0) * it.cost / 1000;
+  v[8] = (s.hp || 0) + (s.armor || 0) + (s.shields || 0) + v[10];
+  v[9] = s.lifepct || 0;
+  v[11] = s.cdr || 0;
+  v[12] = m.cubeDur || 0;
+  v[13] = (P.cond && m.cond && m.cond.wp) || 0;
+  v[14] = (P.cond && m.cond && m.cond.ap) || 0;
   return v;
 }
 
@@ -61,13 +73,47 @@ function evalAll(st, P, out) {
   out[3] = P.dmg * critMul * (wpm * M + 0.005 * stackSum(0, M, true)) / cycle;
 }
 
-// obj: {stat:'wp'|'as'|'ap'} or {scen: index into SCEN}.
+// Max Life of a build, fitted to 18 armory readings for Mei (all within 3):
+// (base + flat + P.lifePerK per 1,000 credits spent above P.lifeFree) x (1 + sum of % items + P.lifePerAP % per 1% AP
+// from a Permafrost-style power). Fits 27 armory readings for Mei within 1.
+function lifeOf(st, P) {
+  const free = Math.min(st[10], (P.lifePerK || 0) * (P.lifeFree || 0) / 1000);
+  return (P.life + st[8] - free) * (1 + (st[9] + (P.lifePerAP || 0) * st[4]) / 100);
+}
+
+// Share of the time spent in the ice block (Cryo-Freeze) when it's used as soon as it's ready:
+// duration / (duration + cooldown), with the cooldown starting when the block ends, % cooldown reductions added
+// together. Gadget activations (e.g. Refresher) aren't modelled. P.cubeDur / P.cubeCd are the base numbers.
+function stallOf(st, P) {
+  const D = P.cubeDur * (1 + st[12] / 100), C = P.cubeCd * Math.max(0, 1 - st[11] / 100);
+  return Math.min(0.95, D / (D + C));
+}
+// Stall + Health: time to kill you when damage only lands outside the block, as Life / (1 - block share).
+function stallScore(st, P, kind) {
+  const u = stallOf(st, P), L = lifeOf(st, P);
+  return kind === 1 ? 100 * u + L * 1e-6 : L / (1 - u);
+}
+
+// Output index for heroes without measured weapon numbers, 100 = no items. Weapon output scales with
+// (1 + WP)(1 + AS) and ability output with (1 + AP) x uses per second, which is 1 / (1 - CDR) when the cooldown is
+// most of the cycle. w = share of the hero's output that comes from the weapon with no items (from base.outputs).
+// WP, AS and AP cap at 100% like the stat build types; ammo, reloads, crits and cast times are left out.
+function outputOf(st, w) {
+  const wpn = (1 + Math.min(100, st[0] + st[13]) / 100) * (1 + Math.min(100, st[1]) / 100);
+  const abl = (1 + Math.min(100, st[4] + st[14]) / 100) / Math.max(0.2, 1 - st[11] / 100);
+  return 100 * (w * wpn + (1 - w) * abl);
+}
+
+// obj: {stat:'wp'|'as'|'ap'}, {out: weapon share 0..1}, {life: true}, {stall: 1 (block share, Health breaks ties) | 2 (Stall + Health)}
+// or {scen: index into SCEN}.
 // Returns the best build for every budget (in 250 steps) up to the most a full build can cost.
 function search(data, P, obj) {
-  const vp = obj.stat ? {...P, jammer: false, hardlight: false} : P;
+  const vp = obj.scen === undefined ? {...P, jammer: false, hardlight: false, cond: obj.out !== undefined && P.cond} : P;
   // fields the objective can use; all scores rise with each of them (field 7 only lowers)
-  const comps = obj.stat ? [STAT_FIELD[obj.stat]] : [0, 1, 2, 3, 4, 5, 6];
-  const useful = obj.stat ? comps : [0, 1, 2, 3, 5, 6];
+  const lifeC = P.lifePerAP ? [8, 9, 4] : [8, 9];
+  const comps = obj.stat ? [STAT_FIELD[obj.stat]] : obj.life ? lifeC : obj.stall ? [...lifeC, 11, 12] :
+    obj.out !== undefined ? [0, 1, 4, 11, 13, 14].filter(c => obj.out > 0 || ![0, 1, 13].includes(c)).filter(c => obj.out < 1 || ![4, 11, 14].includes(c)) : [0, 1, 2, 3, 4, 5, 6];
+  const useful = obj.scen === undefined ? comps : [0, 1, 2, 3, 5, 6];
   let items = data.items.map(it => ({it, v: itemVec(it, vp)})).filter(x => useful.some(c => x.v[c] > 0));
   const sum = v => comps.reduce((a, c) => a + v[c], 0);
   items.sort((a, b) => a.it.cost - b.it.cost || sum(b.v) - sum(a.v));
@@ -93,7 +139,8 @@ function search(data, P, obj) {
   (function rec(start, depth, g, cost) {
     count++;
     let score;
-    if (sf >= 0) score = Math.min(100, st[sf]); else { evalAll(st, P, out); score = out[obj.scen]; }
+    if (sf >= 0) score = Math.min(100, st[sf]); else if (obj.life) score = lifeOf(st, P); else if (obj.stall) score = stallScore(st, P, obj.stall);
+    else if (obj.out !== undefined) score = outputOf(st, obj.out) + (st[8] - st[10] + st[9]) * 1e-6; else { evalAll(st, P, out); score = out[obj.scen]; }
     const b = cost / BIN | 0;
     if (score > bestS[b]) { bestS[b] = score; bestC[b] = idx.slice(); }
     if (depth === P.slots) return;
@@ -130,4 +177,4 @@ function buildInfo(R, combo, P) {
   return {st, cost, its: its.map(x => x.it), mag: Math.floor(P.mag * (1 + st[2] / 100))};
 }
 
-if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, search, buildInfo};
+if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, lifeOf, stallOf, stallScore, outputOf, search, buildInfo};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soldier 76 Builds</title>
+<title>Stadium Builds</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--text:#1b1f24;--muted:#5d6672;--line:#dde1e6;--accent:#d9661f;--good:#1f8a4c;
   --w:#c95a14;--a:#7a4fd1;--s:#1f8a4c;--g:#2a74c9;--hi:#fff3e6;--chip:#f0f2f5}
@@ -58,7 +58,7 @@ details summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <main>
-<h1>Soldier: 76 Stadium Builds</h1>
+<h1 id="h1">Stadium Builds</h1>
 <p class="lead">Pick a hero, a build type and how much money you have, and it lists the items to buy. Item stats and prices were read from the in-game Range Armory. Every legal build of up to 6 items (at most 1 gadget) is searched. <span id="status"></span></p>
 
 <div class="panel" id="picker">
@@ -66,16 +66,23 @@ details summary{cursor:pointer;font-weight:600}
     <label>Hero<select id="hero"></select></label>
     <label>Build type<select id="obj">
       <option value="dps">Max DPS</option><option value="wp">Max Weapon Power</option>
-      <option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></select></label>
+      <option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option>
+      <option value="life">Max Health</option>
+      <option value="stall" class="stallObj">Max Stall (ice block)</option><option value="stallLife" class="stallObj">Stall + Health</option>
+      <option value="out:weapon">Max weapon output</option><option value="out:ability">Max ability output</option></select></label>
     <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
     <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
-    <label class="chk"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
+    <label class="chk dpsHero"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
+    <label class="outMix">Weapon share of output with no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
+    <label class="chk outOpt"><input type="checkbox" id="optCond" checked> Count conditional AP (Superflexor stacks, Vitality Amplifier above half Life, Charged Plating after your first ult)</label>
+    <label class="chk lifeOpt"><input type="checkbox" id="optLifeAP"> <span id="lifeAPText"></span></label>
   </div>
   <h3 style="margin:18px 0 6px" id="buyTitle">Buy these</h3>
   <div class="scroll"><table id="buy"></table></div>
   <div id="buySum" class="note" style="font-size:14px;color:var(--text)"></div>
 </div>
 
+<div class="dpsHero">
 <h2>Assumptions</h2>
 <div class="panel">
   <div class="form" id="form">
@@ -105,16 +112,29 @@ details summary{cursor:pointer;font-weight:600}
   <div class="note">Each line is that scenario's damage (or DPS) as a percentage of its own best split, with no ammo items. The dot marks the best split.</div>
 </div>
 
+</div>
+
 <h2 id="tableTitle">Best build for each budget</h2>
 <div class="panel scroll"><table id="budget"></table></div>
 <div class="note">Highlighted rows are where the best build changes. Your current money is marked with ▶. When two builds tie, the cheaper one is shown. "Cost" is what the listed items cost, which can be less than the budget.</div>
 
+<div class="dpsHero">
 <h2>Quick compare</h2>
 <div class="panel cmp" id="cmp"></div>
+
+</div>
 
 <h2>How it's modelled</h2>
 <div class="panel">
 <ul class="notes">
+  <li><b>Max Health:</b> base Life plus every item's Health, Armor and Shields, times (1 + the sum of every "% Health, Armor, Shields" item). The % items add together. Life also goes up about 1 per 1,000 credits the build costs above 3,500, whatever the items are (measured in the armory; Ability Power by itself adds nothing). The armory's hover previews leave that out, so they read lower than what you get after buying. <span id="lifeAPNote"></span> Overhealth, conversions (Vishkar Condensor, Vital-E-Tee) and conditional Life (e.g. Vanadium Injection at full ult) aren't counted.</li>
+  <li><b>Output build types</b> (Max weapon output, Max ability output, and each hero's own ones, such as Juno's torpedoes or Moira's healing): an index where 100 is the hero with no items. Weapon output grows with (1 + WP)(1 + AS); ability output with (1 + AP) × (uses per second), taken as 1 ÷ (1 − cooldown reduction), which is right when the cooldown is most of the ability's cycle. The armory doesn't show the heroes' weapon or ability numbers, so a mixed build needs the weapon's share of the output with no items; each hero's own build types start from an estimate (see the note under the build), and you can change it. WP, AS and AP cap at 100% each. Ammo, reloads, crits, cast times, item effects that depend on the target, overhealth, and gadget activations are left out. When builds tie, the one with more item Health wins. <span id="outNote"></span></li>
+  <li><b>Gadgets:</b> only their passive stats count (Health, Shields, cooldown reduction and so on). What they do when activated ("On Use") isn't modelled.</li>
+  <li class="stallOpt"><b>Max Stall:</b> the share of the time Mei spends in the ice block if she uses Cryo-Freeze as soon as it's ready: duration ÷ (duration + cooldown). It uses the live Overwatch numbers (4s block, 12s cooldown starting when the block ends), because the armory doesn't show them; they haven't been measured in Stadium yet. Meicicle adds 25% duration and cooldown-reduction items add together. When two builds tie, the one with more Health wins.</li>
+  <li class="stallOpt"><b>Stall + Health:</b> how long enemies need to kill you if damage only lands while you're out of the block: Life ÷ (1 − share of time in the block). It trades Health against block time in one number. A build in the block 40% of the time with 600 Life scores 1,000.</li>
+  <li class="stallOpt">Not counted for stalling: Ecopoint Cryobed's free block when you'd die (once a round), Vitality Amplifier's faster cooldowns below half Life, Vanadium Injection's cooldown reduction at full ult, overhealth (Ironclad, Lumérico), anything about Ice Wall (Ice Sheet, Twice as Ice), and gadget activations (Refresher's cooldown cut, Gadget Maximizer's gadget cooldown reduction). Buy Cryobed on top if a slot is spare: it's a guaranteed extra block.</li>
+</ul>
+<ul class="notes dpsHero">
   <li>Weapon damage per shot = base × (1 + WP% / 100). Fire rate = base × (1 + AS% / 100). Magazine = base × (1 + ammo% / 100), rounded down. Reload is a fixed time that AS doesn't change.</li>
   <li><b>Super Visor:</b> rifle damage dealt in the window (0.5s by default) after Helix. Tactical Visor auto-aims at the body, so every shot hits and none crit. The rocket's own damage isn't counted. No Visor Needed is excluded because it removes the auto-aim.</li>
   <li><b>Chaingun:</b> each shot adds +0.5% WP for later shots (up to 100 stacks, +50%). Firing Helix doesn't reset the stacks (checked in game), so the visor is assumed to come at the end of a full magazine: stacks = magazine − shots in the window, up to 100. Reloading or letting go of the trigger resets the stacks immediately (checked in game), so the visor build assumes you keep holding fire through Helix.</li>

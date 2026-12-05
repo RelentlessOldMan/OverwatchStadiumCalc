@@ -1,0 +1,17 @@
+hover 124 352
+wait 400
+shot pv_perma
+click 650 253
+hover 1700 1000
+wait 400
+hover 642 392
+wait 400
+shot pv_playbook
+hover 1438 743
+wait 400
+shot pv_champ
+hover 538 509
+wait 400
+shot pv_winning
+click 763 253
+hover 1700 1000

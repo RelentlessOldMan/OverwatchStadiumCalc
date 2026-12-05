@@ -1,0 +1,9 @@
+{
+  "_note": "Stadium hero select portraits, click positions in 1920x1080 space. Alphabetical within each role. 'check' = identified by alphabetical order only; click it and read the name tag under the portrait to confirm. Continue button: 960,987.",
+  "tank":    {"D.Va": [451, 840], "Doomfist": [511, 840], "Hazard": [571, 840], "Junker Queen": [631, 840], "Orisa": [691, 840],
+              "Ramattra (check)": [451, 902], "Reinhardt": [511, 902], "Sigma (check)": [571, 902], "Winston": [631, 902], "Zarya": [691, 902]},
+  "damage":  {"Ashe": [779, 840], "Cassidy": [839, 840], "Freja": [899, 840], "Genji": [959, 840], "Junkrat": [1019, 840], "Mei": [1079, 840], "Pharah": [1139, 840],
+              "Reaper": [809, 902], "Sojourn": [869, 902], "Soldier: 76": [929, 902], "Torbjorn": [989, 902], "Tracer": [1049, 902], "unknown (check)": [1109, 902]},
+  "support": {"Ana": [1227, 840], "Brigitte": [1287, 840], "Jetpack Cat": [1347, 840], "Juno": [1407, 840], "Kiriko": [1467, 840],
+              "Lucio": [1227, 902], "Mercy": [1287, 902], "Moira": [1347, 902], "Wuyang": [1407, 902], "Zenyatta": [1467, 902]}
+}

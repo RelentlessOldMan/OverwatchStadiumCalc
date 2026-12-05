@@ -1,0 +1,22 @@
+click 650 253
+hover 1700 1000
+wait 500
+shot items_ability
+click 763 253
+hover 1700 1000
+wait 500
+shot items_survival
+click 886 253
+hover 1700 1000
+wait 500
+shot items_gadgets
+click 536 253
+hover 1700 1000
+wait 400
+hover 538 392
+wait 400
+shot hover_test
+hover 1438 743
+wait 400
+shot hover_test2
+hover 1700 1000

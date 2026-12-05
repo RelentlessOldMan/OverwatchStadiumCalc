@@ -1,0 +1,568 @@
+wait 600
+shot builder
+click 675 197
+wait 600
+click 536 253
+hover 1700 1000
+wait 500
+crop grid_weapon 470 280 1150 680
+hover 538 392
+wait 350
+crop wide/weapon_0_0 328 150 420 930
+hover 538 509
+wait 350
+crop wide/weapon_0_1 328 150 420 930
+hover 538 626
+wait 350
+crop wide/weapon_0_2 328 150 420 930
+hover 538 743
+wait 350
+crop wide/weapon_0_3 328 150 420 930
+hover 538 860
+wait 350
+crop wide/weapon_0_4 328 150 420 930
+hover 642 392
+wait 350
+crop wide/weapon_1_0 432 150 420 930
+hover 642 509
+wait 350
+crop wide/weapon_1_1 432 150 420 930
+hover 642 626
+wait 350
+crop wide/weapon_1_2 432 150 420 930
+hover 642 743
+wait 350
+crop wide/weapon_1_3 432 150 420 930
+hover 642 860
+wait 350
+crop wide/weapon_1_4 432 150 420 930
+hover 746 392
+wait 350
+crop wide/weapon_2_0 536 150 420 930
+hover 746 509
+wait 350
+crop wide/weapon_2_1 536 150 420 930
+hover 746 626
+wait 350
+crop wide/weapon_2_2 536 150 420 930
+hover 746 743
+wait 350
+crop wide/weapon_2_3 536 150 420 930
+hover 746 860
+wait 350
+crop wide/weapon_2_4 536 150 420 930
+hover 884 392
+wait 350
+crop wide/weapon_3_0 674 150 420 930
+hover 884 509
+wait 350
+crop wide/weapon_3_1 674 150 420 930
+hover 884 626
+wait 350
+crop wide/weapon_3_2 674 150 420 930
+hover 884 743
+wait 350
+crop wide/weapon_3_3 674 150 420 930
+hover 884 860
+wait 350
+crop wide/weapon_3_4 674 150 420 930
+hover 988 392
+wait 350
+crop wide/weapon_4_0 778 150 420 930
+hover 988 509
+wait 350
+crop wide/weapon_4_1 778 150 420 930
+hover 988 626
+wait 350
+crop wide/weapon_4_2 778 150 420 930
+hover 988 743
+wait 350
+crop wide/weapon_4_3 778 150 420 930
+hover 988 860
+wait 350
+crop wide/weapon_4_4 778 150 420 930
+hover 1092 392
+wait 350
+crop wide/weapon_5_0 882 150 420 930
+hover 1092 509
+wait 350
+crop wide/weapon_5_1 882 150 420 930
+hover 1092 626
+wait 350
+crop wide/weapon_5_2 882 150 420 930
+hover 1092 743
+wait 350
+crop wide/weapon_5_3 882 150 420 930
+hover 1092 860
+wait 350
+crop wide/weapon_5_4 882 150 420 930
+hover 1231 392
+wait 350
+crop wide/weapon_6_0 1021 150 420 930
+hover 1231 509
+wait 350
+crop wide/weapon_6_1 1021 150 420 930
+hover 1231 626
+wait 350
+crop wide/weapon_6_2 1021 150 420 930
+hover 1231 743
+wait 350
+crop wide/weapon_6_3 1021 150 420 930
+hover 1231 860
+wait 350
+crop wide/weapon_6_4 1021 150 420 930
+hover 1335 392
+wait 350
+crop wide/weapon_7_0 1125 150 420 930
+hover 1335 509
+wait 350
+crop wide/weapon_7_1 1125 150 420 930
+hover 1335 626
+wait 350
+crop wide/weapon_7_2 1125 150 420 930
+hover 1335 743
+wait 350
+crop wide/weapon_7_3 1125 150 420 930
+hover 1335 860
+wait 350
+crop wide/weapon_7_4 1125 150 420 930
+hover 1438 392
+wait 350
+crop wide/weapon_8_0 1228 150 420 930
+hover 1438 509
+wait 350
+crop wide/weapon_8_1 1228 150 420 930
+hover 1438 626
+wait 350
+crop wide/weapon_8_2 1228 150 420 930
+hover 1438 743
+wait 350
+crop wide/weapon_8_3 1228 150 420 930
+hover 1438 860
+wait 350
+crop wide/weapon_8_4 1228 150 420 930
+hover 1700 1000
+click 650 253
+hover 1700 1000
+wait 500
+crop grid_ability 470 280 1150 680
+hover 538 392
+wait 350
+crop wide/ability_0_0 328 150 420 930
+hover 538 509
+wait 350
+crop wide/ability_0_1 328 150 420 930
+hover 538 626
+wait 350
+crop wide/ability_0_2 328 150 420 930
+hover 538 743
+wait 350
+crop wide/ability_0_3 328 150 420 930
+hover 538 860
+wait 350
+crop wide/ability_0_4 328 150 420 930
+hover 642 392
+wait 350
+crop wide/ability_1_0 432 150 420 930
+hover 642 509
+wait 350
+crop wide/ability_1_1 432 150 420 930
+hover 642 626
+wait 350
+crop wide/ability_1_2 432 150 420 930
+hover 642 743
+wait 350
+crop wide/ability_1_3 432 150 420 930
+hover 642 860
+wait 350
+crop wide/ability_1_4 432 150 420 930
+hover 746 392
+wait 350
+crop wide/ability_2_0 536 150 420 930
+hover 746 509
+wait 350
+crop wide/ability_2_1 536 150 420 930
+hover 746 626
+wait 350
+crop wide/ability_2_2 536 150 420 930
+hover 746 743
+wait 350
+crop wide/ability_2_3 536 150 420 930
+hover 746 860
+wait 350
+crop wide/ability_2_4 536 150 420 930
+hover 884 392
+wait 350
+crop wide/ability_3_0 674 150 420 930
+hover 884 509
+wait 350
+crop wide/ability_3_1 674 150 420 930
+hover 884 626
+wait 350
+crop wide/ability_3_2 674 150 420 930
+hover 884 743
+wait 350
+crop wide/ability_3_3 674 150 420 930
+hover 884 860
+wait 350
+crop wide/ability_3_4 674 150 420 930
+hover 988 392
+wait 350
+crop wide/ability_4_0 778 150 420 930
+hover 988 509
+wait 350
+crop wide/ability_4_1 778 150 420 930
+hover 988 626
+wait 350
+crop wide/ability_4_2 778 150 420 930
+hover 988 743
+wait 350
+crop wide/ability_4_3 778 150 420 930
+hover 988 860
+wait 350
+crop wide/ability_4_4 778 150 420 930
+hover 1092 392
+wait 350
+crop wide/ability_5_0 882 150 420 930
+hover 1092 509
+wait 350
+crop wide/ability_5_1 882 150 420 930
+hover 1092 626
+wait 350
+crop wide/ability_5_2 882 150 420 930
+hover 1092 743
+wait 350
+crop wide/ability_5_3 882 150 420 930
+hover 1092 860
+wait 350
+crop wide/ability_5_4 882 150 420 930
+hover 1231 392
+wait 350
+crop wide/ability_6_0 1021 150 420 930
+hover 1231 509
+wait 350
+crop wide/ability_6_1 1021 150 420 930
+hover 1231 626
+wait 350
+crop wide/ability_6_2 1021 150 420 930
+hover 1231 743
+wait 350
+crop wide/ability_6_3 1021 150 420 930
+hover 1231 860
+wait 350
+crop wide/ability_6_4 1021 150 420 930
+hover 1335 392
+wait 350
+crop wide/ability_7_0 1125 150 420 930
+hover 1335 509
+wait 350
+crop wide/ability_7_1 1125 150 420 930
+hover 1335 626
+wait 350
+crop wide/ability_7_2 1125 150 420 930
+hover 1335 743
+wait 350
+crop wide/ability_7_3 1125 150 420 930
+hover 1335 860
+wait 350
+crop wide/ability_7_4 1125 150 420 930
+hover 1438 392
+wait 350
+crop wide/ability_8_0 1228 150 420 930
+hover 1438 509
+wait 350
+crop wide/ability_8_1 1228 150 420 930
+hover 1438 626
+wait 350
+crop wide/ability_8_2 1228 150 420 930
+hover 1438 743
+wait 350
+crop wide/ability_8_3 1228 150 420 930
+hover 1438 860
+wait 350
+crop wide/ability_8_4 1228 150 420 930
+hover 1700 1000
+click 763 253
+hover 1700 1000
+wait 500
+crop grid_survival 470 280 1150 680
+hover 538 392
+wait 350
+crop wide/survival_0_0 328 150 420 930
+hover 538 509
+wait 350
+crop wide/survival_0_1 328 150 420 930
+hover 538 626
+wait 350
+crop wide/survival_0_2 328 150 420 930
+hover 538 743
+wait 350
+crop wide/survival_0_3 328 150 420 930
+hover 538 860
+wait 350
+crop wide/survival_0_4 328 150 420 930
+hover 642 392
+wait 350
+crop wide/survival_1_0 432 150 420 930
+hover 642 509
+wait 350
+crop wide/survival_1_1 432 150 420 930
+hover 642 626
+wait 350
+crop wide/survival_1_2 432 150 420 930
+hover 642 743
+wait 350
+crop wide/survival_1_3 432 150 420 930
+hover 642 860
+wait 350
+crop wide/survival_1_4 432 150 420 930
+hover 746 392
+wait 350
+crop wide/survival_2_0 536 150 420 930
+hover 746 509
+wait 350
+crop wide/survival_2_1 536 150 420 930
+hover 746 626
+wait 350
+crop wide/survival_2_2 536 150 420 930
+hover 746 743
+wait 350
+crop wide/survival_2_3 536 150 420 930
+hover 746 860
+wait 350
+crop wide/survival_2_4 536 150 420 930
+hover 884 392
+wait 350
+crop wide/survival_3_0 674 150 420 930
+hover 884 509
+wait 350
+crop wide/survival_3_1 674 150 420 930
+hover 884 626
+wait 350
+crop wide/survival_3_2 674 150 420 930
+hover 884 743
+wait 350
+crop wide/survival_3_3 674 150 420 930
+hover 884 860
+wait 350
+crop wide/survival_3_4 674 150 420 930
+hover 988 392
+wait 350
+crop wide/survival_4_0 778 150 420 930
+hover 988 509
+wait 350
+crop wide/survival_4_1 778 150 420 930
+hover 988 626
+wait 350
+crop wide/survival_4_2 778 150 420 930
+hover 988 743
+wait 350
+crop wide/survival_4_3 778 150 420 930
+hover 988 860
+wait 350
+crop wide/survival_4_4 778 150 420 930
+hover 1092 392
+wait 350
+crop wide/survival_5_0 882 150 420 930
+hover 1092 509
+wait 350
+crop wide/survival_5_1 882 150 420 930
+hover 1092 626
+wait 350
+crop wide/survival_5_2 882 150 420 930
+hover 1092 743
+wait 350
+crop wide/survival_5_3 882 150 420 930
+hover 1092 860
+wait 350
+crop wide/survival_5_4 882 150 420 930
+hover 1231 392
+wait 350
+crop wide/survival_6_0 1021 150 420 930
+hover 1231 509
+wait 350
+crop wide/survival_6_1 1021 150 420 930
+hover 1231 626
+wait 350
+crop wide/survival_6_2 1021 150 420 930
+hover 1231 743
+wait 350
+crop wide/survival_6_3 1021 150 420 930
+hover 1231 860
+wait 350
+crop wide/survival_6_4 1021 150 420 930
+hover 1335 392
+wait 350
+crop wide/survival_7_0 1125 150 420 930
+hover 1335 509
+wait 350
+crop wide/survival_7_1 1125 150 420 930
+hover 1335 626
+wait 350
+crop wide/survival_7_2 1125 150 420 930
+hover 1335 743
+wait 350
+crop wide/survival_7_3 1125 150 420 930
+hover 1335 860
+wait 350
+crop wide/survival_7_4 1125 150 420 930
+hover 1438 392
+wait 350
+crop wide/survival_8_0 1228 150 420 930
+hover 1438 509
+wait 350
+crop wide/survival_8_1 1228 150 420 930
+hover 1438 626
+wait 350
+crop wide/survival_8_2 1228 150 420 930
+hover 1438 743
+wait 350
+crop wide/survival_8_3 1228 150 420 930
+hover 1438 860
+wait 350
+crop wide/survival_8_4 1228 150 420 930
+hover 1700 1000
+click 886 253
+hover 1700 1000
+wait 500
+crop grid_gadgets 470 280 1150 680
+hover 538 392
+wait 350
+crop wide/gadgets_0_0 328 150 420 930
+hover 538 509
+wait 350
+crop wide/gadgets_0_1 328 150 420 930
+hover 538 626
+wait 350
+crop wide/gadgets_0_2 328 150 420 930
+hover 538 743
+wait 350
+crop wide/gadgets_0_3 328 150 420 930
+hover 538 860
+wait 350
+crop wide/gadgets_0_4 328 150 420 930
+hover 642 392
+wait 350
+crop wide/gadgets_1_0 432 150 420 930
+hover 642 509
+wait 350
+crop wide/gadgets_1_1 432 150 420 930
+hover 642 626
+wait 350
+crop wide/gadgets_1_2 432 150 420 930
+hover 642 743
+wait 350
+crop wide/gadgets_1_3 432 150 420 930
+hover 642 860
+wait 350
+crop wide/gadgets_1_4 432 150 420 930
+hover 746 392
+wait 350
+crop wide/gadgets_2_0 536 150 420 930
+hover 746 509
+wait 350
+crop wide/gadgets_2_1 536 150 420 930
+hover 746 626
+wait 350
+crop wide/gadgets_2_2 536 150 420 930
+hover 746 743
+wait 350
+crop wide/gadgets_2_3 536 150 420 930
+hover 746 860
+wait 350
+crop wide/gadgets_2_4 536 150 420 930
+hover 884 392
+wait 350
+crop wide/gadgets_3_0 674 150 420 930
+hover 884 509
+wait 350
+crop wide/gadgets_3_1 674 150 420 930
+hover 884 626
+wait 350
+crop wide/gadgets_3_2 674 150 420 930
+hover 884 743
+wait 350
+crop wide/gadgets_3_3 674 150 420 930
+hover 884 860
+wait 350
+crop wide/gadgets_3_4 674 150 420 930
+hover 988 392
+wait 350
+crop wide/gadgets_4_0 778 150 420 930
+hover 988 509
+wait 350
+crop wide/gadgets_4_1 778 150 420 930
+hover 988 626
+wait 350
+crop wide/gadgets_4_2 778 150 420 930
+hover 988 743
+wait 350
+crop wide/gadgets_4_3 778 150 420 930
+hover 988 860
+wait 350
+crop wide/gadgets_4_4 778 150 420 930
+hover 1092 392
+wait 350
+crop wide/gadgets_5_0 882 150 420 930
+hover 1092 509
+wait 350
+crop wide/gadgets_5_1 882 150 420 930
+hover 1092 626
+wait 350
+crop wide/gadgets_5_2 882 150 420 930
+hover 1092 743
+wait 350
+crop wide/gadgets_5_3 882 150 420 930
+hover 1092 860
+wait 350
+crop wide/gadgets_5_4 882 150 420 930
+hover 1231 392
+wait 350
+crop wide/gadgets_6_0 1021 150 420 930
+hover 1231 509
+wait 350
+crop wide/gadgets_6_1 1021 150 420 930
+hover 1231 626
+wait 350
+crop wide/gadgets_6_2 1021 150 420 930
+hover 1231 743
+wait 350
+crop wide/gadgets_6_3 1021 150 420 930
+hover 1231 860
+wait 350
+crop wide/gadgets_6_4 1021 150 420 930
+hover 1335 392
+wait 350
+crop wide/gadgets_7_0 1125 150 420 930
+hover 1335 509
+wait 350
+crop wide/gadgets_7_1 1125 150 420 930
+hover 1335 626
+wait 350
+crop wide/gadgets_7_2 1125 150 420 930
+hover 1335 743
+wait 350
+crop wide/gadgets_7_3 1125 150 420 930
+hover 1335 860
+wait 350
+crop wide/gadgets_7_4 1125 150 420 930
+hover 1438 392
+wait 350
+crop wide/gadgets_8_0 1228 150 420 930
+hover 1438 509
+wait 350
+crop wide/gadgets_8_1 1228 150 420 930
+hover 1438 626
+wait 350
+crop wide/gadgets_8_2 1228 150 420 930
+hover 1438 743
+wait 350
+crop wide/gadgets_8_3 1228 150 420 930
+hover 1438 860
+wait 350
+crop wide/gadgets_8_4 1228 150 420 930
+hover 1700 1000
+click 767 197
+hover 1700 1000
+wait 700
+crop powers 470 245 1410 700

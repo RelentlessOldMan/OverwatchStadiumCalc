@@ -2,6 +2,7 @@
 # Reads only screen pixels; never touches game memory.
 # Steps file: one step per line, coordinates in 1920x1080 image space.
 #   click X Y            left-click
+#   rclick X Y           right-click
 #   hover X Y            move the cursor
 #   wait MS
 #   shot NAME            full screenshot (saved at 1920x1080)
@@ -54,7 +55,7 @@ function SaveScaled($src, [System.Drawing.Rectangle]$srcRect, [int]$w, [int]$h, 
 }
 
 $Ref = [System.Drawing.Bitmap]::FromFile((Join-Path $PSScriptRoot "ref_armory_header.png"))
-$RefRect = New-Object System.Drawing.Rectangle 170, 40, 350, 100   # image-space rect the reference came from
+$RefRect = New-Object System.Drawing.Rectangle 170, 40, 350, 52   # image-space rect of the "RANGE ARMORY" title (no hero name, so it works for every hero)
 
 function HeaderDiff {
     $f = Grab
@@ -104,13 +105,19 @@ try {
             Focus $ow; Start-Sleep -Milliseconds 400
             if ([W]::GetForegroundWindow() -ne $ow) { throw "Overwatch lost focus; aborting at: $line" }
         }
-        if ($a[0] -in 'click', 'hover', 'key') { EnsureArmory }
+        if ($a[0] -in 'click', 'rclick', 'hover', 'key') { EnsureArmory }
         switch ($a[0]) {
             'click' {
                 [W]::SetCursorPos([int]([int]$a[1] * $Scale), [int]([int]$a[2] * $Scale)) | Out-Null
                 Start-Sleep -Milliseconds 120
                 [W]::mouse_event(0x02, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60
                 [W]::mouse_event(0x04, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 500
+            }
+            'rclick' {
+                [W]::SetCursorPos([int]([int]$a[1] * $Scale), [int]([int]$a[2] * $Scale)) | Out-Null
+                Start-Sleep -Milliseconds 120
+                [W]::mouse_event(0x08, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60
+                [W]::mouse_event(0x10, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 500
             }
             'hover' {
                 [W]::SetCursorPos([int]([int]$a[1] * $Scale), [int]([int]$a[2] * $Scale)) | Out-Null

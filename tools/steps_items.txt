@@ -1,0 +1,330 @@
+click 536 253
+hover 1700 1000
+wait 500
+shot weapon_grid
+hover 538 392
+wait 350
+shot weapon_00
+hover 642 392
+wait 350
+shot weapon_01
+hover 746 392
+wait 350
+shot weapon_02
+hover 884 392
+wait 350
+shot weapon_03
+hover 988 392
+wait 350
+shot weapon_04
+hover 1092 392
+wait 350
+shot weapon_05
+hover 1231 392
+wait 350
+shot weapon_06
+hover 1335 392
+wait 350
+shot weapon_07
+hover 1438 392
+wait 350
+shot weapon_08
+hover 538 509
+wait 350
+shot weapon_09
+hover 642 509
+wait 350
+shot weapon_10
+hover 746 509
+wait 350
+shot weapon_11
+hover 884 509
+wait 350
+shot weapon_12
+hover 988 509
+wait 350
+shot weapon_13
+hover 1092 509
+wait 350
+shot weapon_14
+hover 1231 509
+wait 350
+shot weapon_15
+hover 1335 509
+wait 350
+shot weapon_16
+hover 1438 509
+wait 350
+shot weapon_17
+hover 884 626
+wait 350
+shot weapon_18
+hover 988 626
+wait 350
+shot weapon_19
+hover 1231 626
+wait 350
+shot weapon_20
+hover 1335 626
+wait 350
+shot weapon_21
+hover 1438 626
+wait 350
+shot weapon_22
+hover 1231 743
+wait 350
+shot weapon_23
+hover 1335 743
+wait 350
+shot weapon_24
+hover 1438 743
+wait 350
+shot weapon_25
+hover 1231 860
+wait 350
+shot weapon_26
+hover 1335 860
+wait 350
+shot weapon_27
+hover 1700 1000
+click 650 253
+hover 1700 1000
+wait 500
+shot ability_grid
+hover 538 392
+wait 350
+shot ability_00
+hover 642 392
+wait 350
+shot ability_01
+hover 746 392
+wait 350
+shot ability_02
+hover 884 392
+wait 350
+shot ability_03
+hover 988 392
+wait 350
+shot ability_04
+hover 1092 392
+wait 350
+shot ability_05
+hover 1231 392
+wait 350
+shot ability_06
+hover 1335 392
+wait 350
+shot ability_07
+hover 1438 392
+wait 350
+shot ability_08
+hover 538 509
+wait 350
+shot ability_09
+hover 884 509
+wait 350
+shot ability_10
+hover 988 509
+wait 350
+shot ability_11
+hover 1092 509
+wait 350
+shot ability_12
+hover 1231 509
+wait 350
+shot ability_13
+hover 1335 509
+wait 350
+shot ability_14
+hover 1438 509
+wait 350
+shot ability_15
+hover 884 626
+wait 350
+shot ability_16
+hover 988 626
+wait 350
+shot ability_17
+hover 1092 626
+wait 350
+shot ability_18
+hover 1231 626
+wait 350
+shot ability_19
+hover 1335 626
+wait 350
+shot ability_20
+hover 1438 626
+wait 350
+shot ability_21
+hover 1231 743
+wait 350
+shot ability_22
+hover 1335 743
+wait 350
+shot ability_23
+hover 1438 743
+wait 350
+shot ability_24
+hover 1231 860
+wait 350
+shot ability_25
+hover 1335 860
+wait 350
+shot ability_26
+hover 1700 1000
+click 763 253
+hover 1700 1000
+wait 500
+shot survival_grid
+hover 538 392
+wait 350
+shot survival_00
+hover 642 392
+wait 350
+shot survival_01
+hover 746 392
+wait 350
+shot survival_02
+hover 884 392
+wait 350
+shot survival_03
+hover 988 392
+wait 350
+shot survival_04
+hover 1092 392
+wait 350
+shot survival_05
+hover 1231 392
+wait 350
+shot survival_06
+hover 1335 392
+wait 350
+shot survival_07
+hover 1438 392
+wait 350
+shot survival_08
+hover 538 509
+wait 350
+shot survival_09
+hover 642 509
+wait 350
+shot survival_10
+hover 746 509
+wait 350
+shot survival_11
+hover 884 509
+wait 350
+shot survival_12
+hover 988 509
+wait 350
+shot survival_13
+hover 1092 509
+wait 350
+shot survival_14
+hover 1231 509
+wait 350
+shot survival_15
+hover 1335 509
+wait 350
+shot survival_16
+hover 1438 509
+wait 350
+shot survival_17
+hover 538 626
+wait 350
+shot survival_18
+hover 642 626
+wait 350
+shot survival_19
+hover 884 626
+wait 350
+shot survival_20
+hover 988 626
+wait 350
+shot survival_21
+hover 1092 626
+wait 350
+shot survival_22
+hover 1231 626
+wait 350
+shot survival_23
+hover 1335 626
+wait 350
+shot survival_24
+hover 1438 626
+wait 350
+shot survival_25
+hover 884 743
+wait 350
+shot survival_26
+hover 988 743
+wait 350
+shot survival_27
+hover 1092 743
+wait 350
+shot survival_28
+hover 1231 743
+wait 350
+shot survival_29
+hover 1335 743
+wait 350
+shot survival_30
+hover 1438 743
+wait 350
+shot survival_31
+hover 1231 860
+wait 350
+shot survival_32
+hover 1700 1000
+click 886 253
+hover 1700 1000
+wait 500
+shot gadgets_grid
+hover 538 392
+wait 350
+shot gadgets_00
+hover 642 392
+wait 350
+shot gadgets_01
+hover 746 392
+wait 350
+shot gadgets_02
+hover 884 392
+wait 350
+shot gadgets_03
+hover 988 392
+wait 350
+shot gadgets_04
+hover 1092 392
+wait 350
+shot gadgets_05
+hover 1231 392
+wait 350
+shot gadgets_06
+hover 1335 392
+wait 350
+shot gadgets_07
+hover 1438 392
+wait 350
+shot gadgets_08
+hover 538 509
+wait 350
+shot gadgets_09
+hover 1231 509
+wait 350
+shot gadgets_10
+hover 1335 509
+wait 350
+shot gadgets_11
+hover 1438 509
+wait 350
+shot gadgets_12
+hover 1231 626
+wait 350
+shot gadgets_13
+hover 1700 1000
+click 767 197
+hover 1700 1000
+wait 700
+shot powers_1
