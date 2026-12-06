@@ -23,7 +23,7 @@ def known_names():
 
 
 ROLE = {**dict.fromkeys('dva doomfist hazard junkerqueen orisa ramattra reinhardt sigma winston zarya'.split(), 'Tank'),
-        **dict.fromkeys('ashe cassidy freja genji junkrat mei pharah reaper soldier76 sojourn torbjorn tracer'.split(), 'Damage'),
+        **dict.fromkeys('ashe cassidy freja genji junkrat mei pharah reaper soldier76 sojourn torbjorn tracer vendetta'.split(), 'Damage'),
         **dict.fromkeys('ana brigitte jetpackcat juno kiriko lucio mercy moira wuyang zenyatta'.split(), 'Support')}
 
 
