@@ -12,7 +12,7 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optExtra', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
@@ -57,9 +57,9 @@
   // a power that gives Attack Speed while you keep hitting (Pharah's Speed Kills)
   const asPower = () => (hero().powers || []).find(p => p.model && p.model.as);
   const modelPower = k => (hero().powers || []).find(p => p.model && p.model[k]);
-  // the rocket model (Pharah): base numbers from the data file, Triple Volley / Extra Charge from the checkboxes
+  // the rocket model (Pharah): base numbers from the data file, Triple Volley / Cyclic Salvo from the checkboxes
   const rkParams = () => { const r = hero().base.rockets; return r && {...r, fight: Math.max(1, parseFloat($('fight').value) || 10),
-    volley: !!modelPower('volley') && $('optVolley').checked, extra: !!modelPower('extraCharge') && $('optExtra').checked,
+    volley: !!modelPower('volley') && $('optVolley').checked,
     salvo: !!modelPower('salvo') && $('optSalvo').checked, direct: Math.max(0, Math.min(100, parseFloat($('direct').value) || 0)) / 100}; };
   function params() {
     const num = id => parseFloat($(id).value);
@@ -127,10 +127,10 @@
     if (isRk) document.querySelectorAll('.outOpt').forEach(el => el.style.display = 'none');   // rockets don't use Ability Power
     document.querySelectorAll('.rkOpt').forEach(el => el.style.display = isRk ? '' : 'none');
     $('direct').parentNode.style.display = isRk && modelPower('salvo') && $('optSalvo').checked ? '' : 'none';
-    for (const [id, k] of [['optVolley', 'volley'], ['optExtra', 'extraCharge'], ['optSalvo', 'salvo']]) {
+    for (const [id, k] of [['optVolley', 'volley'], ['optSalvo', 'salvo']]) {
       const pw = modelPower(k);
       $(id).parentNode.style.display = isRk && pw ? '' : 'none';
-      $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', extraCharge: ' (one more Concussive Blast to start the fight with)', salvo: ' (each direct hit takes 1s off your cooldowns; only adds damage with Triple Volley)'})[k] : '';
+      $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', salvo: ' (each direct hit takes 1s off your cooldowns; only adds damage with Triple Volley)'})[k] : '';
     }
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
@@ -278,7 +278,7 @@
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 250); };
   document.querySelectorAll('#form input').forEach(i => i.addEventListener('input', later));
-  ['optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optExtra', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
+  ['optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
   // picking one of the hero's output types loads its weapon share estimate
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });

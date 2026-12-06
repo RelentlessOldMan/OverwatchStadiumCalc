@@ -13,7 +13,7 @@
         "name": "Rocket Output",
         "weapon": 100,
         "rocket": true,
-        "note": "Pharah Rocket Output: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage; with Triple Volley, cooldown reduction and Extra Charge add more ability uses, each making the next rocket 3 rockets at 40%."
+        "note": "Pharah Rocket Output: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage; with Triple Volley, cooldown reduction adds more ability uses, each making the next rocket 3 rockets at 40%."
       }
     ],
     "outNotes": {
@@ -25,8 +25,7 @@
       "abilities": [
         {
           "name": "Concussive Blast",
-          "cd": 9,
-          "extra": true
+          "cd": 9
         },
         {
           "name": "Jump Jet",
@@ -41,7 +40,7 @@
   },
   "powers": [
     {"name": "Evasive Maneuvers", "text": "After using [Jump Jet], [Concussive Blast] gains homing and hinders enemies for 1.5s on direct hit."},
-    {"name": "Extra Charge", "text": "[Concussive Blast] gains 1 extra charge.", "model": {"extraCharge": true}},
+    {"name": "Extra Charge", "text": "[Concussive Blast] gains 1 extra charge."},
     {"name": "Launch Vector", "text": "Whenever you knockback an enemy with [Concussive Blast], fire 3 homing [Mini-Rockets] at them."},
     {"name": "Blitz Barrage", "text": "+40% [Barrage] Move Speed. After using [Jet Dash], fire a [Barrage] with 75% fewer [Mini-Rockets]."},
     {"name": "Carpet Bomb", "text": "+40% [Barrage] Move Speed. [Barrage] has 50% increased duration."},
