@@ -8,10 +8,14 @@ const SCEN = [
   {key: 'susCg',    name: 'Sustained DPS + Chaingun',        sub: 'Stacks rebuild every magazine', unit: 'DPS'},
 ];
 // Item vector fields
-const NF = 15; // 0 wp, 1 as, 2 ammo, 3 crit, 4 ap, 5 hardlight wp (visor), 6 kitsune flat, 7 no-visor-needed,
+const NF = 25; // 0 wp, 1 as, 2 ammo, 3 crit, 4 ap, 5 hardlight wp (visor), 6 kitsune flat, 7 no-visor-needed,
                 // 8 flat Health + Armor + Shields, 9 % Health, Armor, Shields (% items add together, checked in game),
                 // 10 Life from credits spent (lifePerK per 1,000), 11 ability cooldown reduction %,
-                // 12 % Cryo-Freeze duration, 13 conditional WP, 14 conditional AP (P.cond: Superflexor stacks etc.)
+                // 12 % Cryo-Freeze duration, 13 conditional WP, 14 conditional AP (P.cond: Superflexor stacks etc.),
+                // 15 % Max Ammo back per ability use, 16 % ammo back per Helix, 17 % WP for 3s per ability use (stacks 3),
+                // Tank Shredder only: 18 % of armor's reduction ignored, 19 % AS while hitting armor, 20 % damage per 100 bonus
+                // Life the target has, 21 % damage to targets below 30% Life, 22 % of the target's current Life per hit
+                // after an ability (3 hits), 23 % damage to barriers, 24 % chance a hit on a barrier gives back 1 ammo
 const STAT_FIELD = {wp: 0, as: 1, ap: 4};
 
 function itemVec(it, P) {
@@ -33,6 +37,16 @@ function itemVec(it, P) {
   v[12] = m.cubeDur || 0;
   v[13] = (P.cond && m.cond && m.cond.wp) || 0;
   v[14] = (P.cond && m.cond && m.cond.ap) || 0;
+  v[15] = m.abilityAmmo || 0;
+  v[16] = m.helixAmmo || 0;
+  v[17] = m.afterAbilityWP || 0;
+  v[18] = m.armorPierce || 0;
+  v[19] = m.vsShieldAS || 0;
+  v[20] = m.perBonusLife || 0;
+  v[21] = m.lowLifeDmg || 0;
+  v[22] = m.pctCurLife || 0;
+  v[23] = m.barrierDmg || 0;
+  v[24] = m.barrierAmmo || 0;
   return v;
 }
 
@@ -71,6 +85,68 @@ function evalAll(st, P, out) {
   const cycle = M / r + P.reload;
   out[2] = P.dmg * critMul * wpm * M / cycle;
   out[3] = P.dmg * critMul * (wpm * M + 0.005 * stackSum(0, M, true)) / cycle;
+}
+
+// Full Rotation (Soldier: 76, P.rot): shot-by-shot over a fight. You fire nonstop and use Helix and Biotic Field the moment
+// they're ready (checked at each shot, so never during a reload). Helix does its damage (x Ability Power) and, with Super
+// Visor, gives P.window seconds of auto-aim: every shot hits the body (No Visor Needed: no auto-aim, +25% AS, +35% crit
+// damage). Each ability use: Mark of the Kitsune's next hit, Commander's Clip ammo, Hardlight's 3s WP stack; Helix also
+// gives Pulse Converter's ammo. Chaingun stacks (P.rot.cg) build every shot, survive Helix and reset on reload.
+// With a target K (Tank Shredder: {h, a, bonus, barrier}) the damage goes into it instead: its barrier first (when it has one),
+// then armor (R.tank.armorDR % less damage per hit; damage over time ignores it), then health; when it dies a fresh one
+// stands in, and the score is the target's Life (not barrier) removed per second.
+function rotationOf(st, P, K) {
+  const R = P.rot, T = R.fight, cdr = 1 - Math.min(100, st[11]) / 100, ap = 1 + (st[4] + st[14]) / 100;
+  const M = Math.floor(P.mag * (1 + st[2] / 100)), gapAS = as => 1 / (P.rate * (1 + Math.min(100, as) / 100)), gap = gapAS(st[1]);
+  const hit = P.acc / 100, crit = P.critMult + st[3] / 100 - 1, nva = st[7] > 0;
+  const normal = hit * (1 + P.hs / 100 * crit), nvaMul = hit * (1 + P.hs / 100 * (crit + 0.35));
+  let t = 0, ammo = M, stacks = 0, dmg = 0, helixAt = 0, fieldAt = 0, visorEnd = -1, kit = false, tt = 0;
+  // the target: L its full Life, a/h armor and health left, bar the barrier left (barAt: when it comes back)
+  const B = K && K.barrier && R.tank.barrier, L = K ? K.h + K.a + K.bonus : 0, armorMul = K ? 1 - R.tank.armorDR / 100 * (1 - Math.min(100, st[18]) / 100) : 1;
+  const volM = K ? 1 + Math.min(30, st[20] * K.bonus / 100) / 100 : 1, barM = 1 + st[23] / 100, low = 1 + st[21] / 100;
+  let a = K ? K.a : 0, h = K ? K.h + K.bonus : 0, bar = 0, barAt = B ? 0 : Infinity, barEnd = -1;
+  // x damage into the target; weapon damage gets Volskaya, damage over time skips armor
+  const hurt = (x, weapon, dot) => {
+    if (!K) { dmg += x; return; }
+    if (bar > 0) { bar -= x * barM; return; }
+    if (weapon) x *= volM;
+    if (a + h < 0.3 * L) x *= low;
+    if (a > 0 && !dot) { const e = x * armorMul; if (e <= a) { a -= e; dmg += e; return; } dmg += a; x = (e - a) / armorMul; a = 0; }
+    if (x < h) { h -= x; dmg += x; } else { dmg += h; a = K.a; h = K.h + K.bonus; }
+  };
+  const hl = [];   // Hardlight stack end times
+  const use = () => { kit = st[6] > 0; tt = st[22] > 0 ? 3 : 0; ammo = Math.min(M, ammo + M * st[15] / 100); if (st[17]) { hl.push(t + 3); if (hl.length > 3) hl.shift(); } };
+  // jump from event to event (an ability ready, the visor ending, a Hardlight stack ending, the magazine running out):
+  // between events every shot has the same multiplier except the Chaingun stacks, which climb by one a shot
+  while (t < T) {
+    if (t >= barAt) { bar = R.tank.barrier.hp; barAt = t + R.tank.barrier.cd; barEnd = t + R.tank.barrier.dur; }
+    if (t >= barEnd) bar = 0;
+    if (t >= helixAt) { helixAt = t + R.helixCd * cdr; hurt(R.helixDmg * ap); if (R.visor) visorEnd = t + P.window; use(); ammo = Math.min(M, ammo + M * st[16] / 100); }
+    if (t >= fieldAt) { fieldAt = t + R.fieldCd * cdr; use(); }
+    let n = 0, E = Math.min(T, helixAt, fieldAt, barAt, bar > 0 ? barEnd : T);
+    for (const e of hl) if (e > t) { n++; E = Math.min(E, e); }
+    const inVisor = t < visorEnd;
+    if (inVisor) E = Math.min(E, visorEnd);
+    const as = st[1] + (a > 0 && bar <= 0 ? st[19] : 0);   // Shieldbuster: faster while you're hitting armor
+    const g = inVisor && nva ? gapAS(as) * (1 + Math.min(100, as) / 100) / (1 + Math.min(100, as + 25) / 100) : K ? gapAS(as) : gap;
+    const mul = P.dmg * (!inVisor ? normal : nva ? nvaMul : 1), w = 1 + Math.min(100, st[0] + st[13] + n * st[17]) / 100;
+    // a hit on a barrier can give back ammo (Salvaged Slugs)
+    const cost = bar > 0 ? 1 - st[24] / 100 * (inVisor && !nva ? 1 : hit) : 1;
+    let k = Math.max(1, Math.min(Math.floor(ammo / cost + 1e-9), Math.ceil((E - t) / g - 1e-9)));   // shots before the next event
+    if (K) {   // ...or before the target's next layer (barrier, armor, health, 30% Life, death), at this shot's damage
+      const per = mul * (w + (R.cg ? 0.005 * stacks : 0));
+      const left = bar > 0 ? bar / barM : a > 0 ? a / armorMul / volM : (a + h > 0.3 * L ? a + h - 0.3 * L : h / low) / volM;
+      k = Math.max(1, Math.min(k, Math.ceil(left / per - 1e-9)));
+    }
+    hurt(mul * (k * w + (R.cg ? 0.005 * stackSum(stacks, k, true) : 0)), true);
+    if (kit) { hurt(st[6] * ap, true); kit = false; }   // lands on your next hit
+    // Three-Tap Tommygun: your next 3 hits each add a % of the target's current Life, over time
+    if (tt && K && bar <= 0) { for (; tt > 0; tt--) hurt(st[22] / 100 * (a + h), false, true); }
+    if (R.cg) stacks = Math.min(100, stacks + k);
+    t += k * g; ammo -= k * cost;
+    if (ammo < 1) { t += P.reload; ammo = M; stacks = 0; }
+  }
+  return dmg / T;
 }
 
 // Max Life of a build, fitted to 18 armory readings for Mei (all within 3):
@@ -141,14 +217,16 @@ function rocketOf(st, P) {
 }
 
 // obj: {stat:'wp'|'as'|'ap'}, {out: weapon share 0..1}, {rocket: true}, {life: true}, {stall: 1 (block share, Health breaks ties) | 2 (Stall + Health)}
-// or {scen: index into SCEN}.
+// {rot: true} (Full Rotation) or {scen: index into SCEN}.
 // Returns the best build for every budget (in 250 steps) up to the most a full build can cost.
-function search(data, P, obj) {
-  const vp = obj.scen === undefined ? {...P, jammer: false, hardlight: false, cond: obj.out !== undefined && P.cond} : P;
+// part {w, W}: score only every W-th branch (from the w-th), for one of W workers; merge() puts the parts together
+function search(data, P, obj, part) {
+  // Full Rotation keeps Weapon Jammer's on-hit Attack Speed (you're hitting all fight)
+  const vp = obj.scen === undefined && !obj.rot ? {...P, jammer: false, hardlight: false, cond: obj.out !== undefined && P.cond} : obj.rot ? {...P, hardlight: false} : P;
   // fields the objective can use; all scores rise with each of them (field 7 only lowers)
   const lifeC = P.lifePerAP ? [8, 9, 4] : [8, 9];
   const comps = obj.stat ? [STAT_FIELD[obj.stat]] : obj.life ? lifeC : obj.stall ? [...lifeC, 11, 12] :
-    obj.rocket ? (P.rk.volley ? [0, 1, 11, 13] : [0, 1, 13]) :
+    obj.rocket ? (P.rk.volley ? [0, 1, 11, 13] : [0, 1, 13]) : obj.rot ? [0, 1, 2, 3, 4, 6, 11, 13, 14, 15, 16, 17, ...(obj.tank ? tankFields(P.tank) : [])] :
     obj.out !== undefined ? [0, 1, 4, 11, 13, 14].filter(c => obj.out > 0 || ![0, 1, 13].includes(c)).filter(c => obj.out < 1 || ![4, 11, 14].includes(c)) : [0, 1, 2, 3, 4, 5, 6];
   const useful = obj.scen === undefined ? comps : [0, 1, 2, 3, 5, 6];
   let items = data.items.map(it => ({it, v: itemVec(it, vp)})).filter(x => useful.some(c => x.v[c] > 0));
@@ -172,15 +250,10 @@ function search(data, P, obj) {
   const bestS = new Float64Array(nb).fill(-Infinity), bestC = new Array(nb);
   const st = new Float64Array(NF), out = new Float64Array(NS), idx = [], chosen = new Uint8Array(K);
   const sf = obj.stat ? STAT_FIELD[obj.stat] : -1;
-  let count = 0;
+  let count = 0, pc = 0;
   (function rec(start, depth, g, cost) {
-    count++;
-    let score;
-    if (sf >= 0) score = Math.min(100, st[sf]); else if (obj.life) score = lifeOf(st, P); else if (obj.stall) score = stallScore(st, P, obj.stall);
-    else if (obj.rocket) score = rocketOf(st, P) + (st[8] - st[10] + st[9]) * 1e-6;
-    else if (obj.out !== undefined) score = outputOf(st, obj.out, P.powerAS || 0) + (st[8] - st[10] + st[9]) * 1e-6; else { evalAll(st, P, out); score = out[obj.scen]; }
-    const b = cost / BIN | 0;
-    if (score > bestS[b]) { bestS[b] = score; bestC[b] = idx.slice(); }
+    if (part && depth === 2 && pc++ % part.W !== part.w) return;
+    if (!part || depth >= 2 || part.w === 0) score(cost);
     if (depth === P.slots) return;
     for (let i = start; i < K; i++) {
       if (G[i] && g) continue;
@@ -196,6 +269,38 @@ function search(data, P, obj) {
       for (let f = 0; f < NF; f++) st[f] -= v[f];
     }
   })(0, 0, false, 0);
+  function score(cost) {
+    count++;
+    let score;
+    if (sf >= 0) score = Math.min(100, st[sf]); else if (obj.life) score = lifeOf(st, P); else if (obj.stall) score = stallScore(st, P, obj.stall);
+    else if (obj.rot) score = rotationOf(st, P, obj.tank && P.tank);
+    else if (obj.rocket) score = rocketOf(st, P) + (st[8] - st[10] + st[9]) * 1e-6;
+    else if (obj.out !== undefined) score = outputOf(st, obj.out, P.powerAS || 0) + (st[8] - st[10] + st[9]) * 1e-6; else { evalAll(st, P, out); score = out[obj.scen]; }
+    const b = cost / BIN | 0;
+    if (score > bestS[b]) { bestS[b] = score; bestC[b] = idx.slice(); }
+  }
+  const raw = {items, bestS: Array.from(bestS), bestC, BIN, nb, maxCost, count};
+  return part ? raw : finish(raw);
+}
+
+// Tank fields that can change the score against this target (Slugs needs a barrier, Volskaya bonus Life, Codebreaker and Shieldbuster armor)
+function tankFields(T) {
+  return [18, 19, 20, 21, 22, 23, 24].filter(f => !(f === 20 && !T.bonus) && !((f === 23 || f === 24) && !T.barrier) && !((f === 18 || f === 19) && !T.a));
+}
+
+// The parts' results as one search's: the best score per cost bin, ties going to the build the full search would find first
+function merge(parts) {
+  const before = (x, y) => { for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] < y[i]; return x.length < y.length; };
+  const m = {...parts[0], bestS: parts[0].bestS.slice(), bestC: parts[0].bestC.slice(), count: 0};
+  for (const p of parts) {
+    m.count += p.count;
+    for (let b = 0; b < m.nb; b++)
+      if (p.bestS[b] > m.bestS[b] || (p.bestS[b] === m.bestS[b] && p.bestC[b] && m.bestC[b] && before(p.bestC[b], m.bestC[b]))) { m.bestS[b] = p.bestS[b]; m.bestC[b] = p.bestC[b]; }
+  }
+  return finish(m);
+}
+
+function finish({items, bestS, bestC, BIN, nb, maxCost, count}) {
   // best within each budget = running max over cost; strict > keeps the cheaper build on ties
   const res = new Array(nb);
   let bs = -Infinity, bc = null;
@@ -203,8 +308,13 @@ function search(data, P, obj) {
     if (bc === null ? bestS[b] > -Infinity : bestS[b] > bs + 1e-9 * Math.abs(bs) + 1e-9) { bs = bestS[b]; bc = bestC[b]; }
     res[b] = {score: bs, combo: bc};
   }
-  const at = money => res[Math.max(0, Math.min(nb - 1, Math.floor(money / BIN)))];
-  return {items, res, at, BIN, nb, maxCost, count};
+  return withAt({items, res, BIN, nb, maxCost, count});
+}
+
+// r.at(money): the best build within that budget (added again after a search result comes back from the page's worker)
+function withAt(r) {
+  r.at = money => r.res[Math.max(0, Math.min(r.nb - 1, Math.floor(money / r.BIN)))];
+  return r;
 }
 
 function buildInfo(R, combo, P) {
@@ -215,4 +325,4 @@ function buildInfo(R, combo, P) {
   return {st, cost, its: its.map(x => x.it), mag: Math.floor(P.mag * (1 + st[2] / 100))};
 }
 
-if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, lifeOf, stallOf, stallScore, outputOf, rocketOf, search, buildInfo};
+if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, rotationOf, lifeOf, stallOf, stallScore, outputOf, rocketOf, search, merge, withAt, buildInfo};

@@ -12,7 +12,7 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'acc', 'optCond', 'enemyDps', 'wacc', 'hs', 'cubeHeal'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'acc', 'optCond', 'enemyDps', 'wacc', 'hs', 'cubeHeal', 'tankH', 'tankA', 'tankBonus', 'optBarrier'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     // the hit inputs (Pharah's, Soldier: 76's accuracy) got defaults from the user's post-game stats: drop values saved before that, once
@@ -74,11 +74,15 @@
       discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked,
       cond: $('optCond').checked, life: hero().base.life, lifePerK: hero().base.lifePerK, lifeFree: hero().base.lifeFree, lifePerAP: lifeAPPower() && $('optLifeAP').checked ? lifeAPPower().model.lifePerAP : 0,
       cubeDur: hasStall() ? hero().base.cube.dur : 0, cubeCd: hasStall() ? hero().base.cube.cd : 0,
+      rot: hero().base.rotation && {...hero().base.rotation, visor: $('optVisor').checked, cg: $('optCg').checked},
+      tank: {h: Math.max(0, num('tankH') || 0), a: Math.max(0, num('tankA') || 0), bonus: Math.max(0, num('tankBonus') || 0), barrier: $('optBarrier').checked},
       cubeHeal: hasStall() ? (num('cubeHeal') || 0) : 0, powerAS: asPower() && $('optPowAS').checked ? asPower().model.as : 0, rk: rkParams(), enemyDps: num('enemyDps') || 0};
   }
   function objective() {
     const o = $('obj').value;
     if (o === 'life') return {life: true, name: 'Max Health', unit: 'Life'};
+    if (o === 'tank') return {rot: true, tank: true, name: 'Tank Shredder', unit: 'DPS', sub: 'the Full Rotation into one enemy tank: its Life removed per second'};
+    if (o === 'rot') return {rot: true, name: 'Full Rotation', unit: 'DPS', sub: 'nonstop fire, Helix and Biotic Field whenever ready, reload when empty, over a 60s fight'};
     if (o === 'stall') return {stall: 1, name: 'Max Stall', unit: '% in ice block'};
     if (o === 'stallLife') return {stall: 2, name: 'Stall + Health', unit: 'effective Life'};
     if (o === 'out:weapon') return {out: 1, name: 'Max Weapon Output', unit: 'output'};
@@ -91,29 +95,71 @@
     return {scen, name: SCEN[scen].name, unit: SCEN[scen].unit, sub: SCEN[scen].sub};
   }
 
-  let P, O, R, rKey = '', RD, rdKey = '';
+  // R: the search for the chosen build type; RD: sustained DPS (for the DPS line on other build types); RR: Pharah's Max DPS.
+  // Searches run in a background worker so the page stays usable; results are kept by their inputs.
+  let P, O, R, RD, RR;
+  const cache = new Map();
+  // the search is split across a few workers (one core each), leaving a core for the page and the rest of the PC
+  const NW = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+  let workers = [], busy = '';
+  const engineSrc = (document.getElementById('engineJs') || {}).textContent;
+  const workerURL = engineSrc && typeof Worker !== 'undefined' && URL.createObjectURL(new Blob([engineSrc +
+    '\nonmessage = e => postMessage(e.data.objs.map(o => search(HEROES[e.data.hero], e.data.P, o, e.data.part)));'], {type: 'text/javascript'}));
+  // false while a search is still running (render runs again when it's done)
   function compute() {
     P = params(); O = objective();
-    const key = JSON.stringify([$('hero').value, P, O]);
-    if (key === rKey) return;
-    const t0 = performance.now();
-    R = search(hero(), P, O);
-    rKey = key;
-    $('status').textContent = `Searched ${fmt(R.count)} candidate builds in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
+    const objs = [O];
+    if (hasDps() && O.scen !== susScen()) objs.push({scen: susScen()});
+    else if (P.rk && !O.rocket) objs.push({out: 1, rocket: true});
+    const keys = objs.map(o => JSON.stringify([$('hero').value, P, o]));
+    const miss = objs.map((o, i) => i).filter(i => !cache.has(keys[i]));
+    if (miss.length) {
+      const job = miss.map(i => keys[i]).join('|');
+      if (!workerURL) {   // no worker (page opened from the template, or a test): search here
+        for (const i of miss) { const t0 = performance.now(), r = search(hero(), P, objs[i]); r.ms = performance.now() - t0; cache.set(keys[i], r); }
+      } else {
+        if (busy !== job) {
+          // something changed while searching: drop that search and start this one
+          if (busy) { workers.forEach(w => w.terminate()); workers = []; }
+          if (!workers.length) workers = Array.from({length: NW}, () => new Worker(workerURL));
+          busy = job;
+          const t0 = performance.now(), parts = [];
+          workers.forEach((w, n) => {
+            w.onmessage = e => {
+              parts.push(e.data);
+              if (parts.length < NW) return;
+              busy = '';
+              miss.forEach((i, k) => { const r = merge(parts.map(p => p[k])); r.ms = performance.now() - t0; cache.set(keys[i], r); });
+              while (cache.size > 30) cache.delete(cache.keys().next().value);
+              render();
+            };
+            w.postMessage({hero: $('hero').value, P, objs: miss.map(i => objs[i]), part: {w: n, W: NW}});
+          });
+        }
+        $('status').textContent = 'Searching…';
+        document.body.classList.add('busy');
+        return false;
+      }
+    }
+    document.body.classList.remove('busy');
+    R = cache.get(keys[0]);
+    RD = objs[1] && objs[1].scen !== undefined ? cache.get(keys[1]) : null;
+    RR = objs[1] && objs[1].rocket ? cache.get(keys[1]) : null;
+    $('status').textContent = `Searched ${fmt(R.count)} candidate builds in ${Math.max(1, Math.round(R.ms))} ms.`;
+    return true;
   }
-  // Sustained DPS scenario that matches the Chaingun checkbox, and the best builds for it (to compare against)
+  // Sustained DPS scenario that matches the Chaingun checkbox
   function susScen() { return $('optCg').checked ? 3 : 2; }
-  function susSearch() {
-    const key = JSON.stringify([$('hero').value, P, susScen()]);
-    if (key !== rdKey) { RD = search(hero(), P, {scen: susScen()}); rdKey = key; }
-    return RD;
-  }
 
   function render() {
     const h = hero(), dpsHero = hasDps(), lp = lifeAPPower();
     $('h1').textContent = `${h.hero} Stadium Builds`;
     document.title = `${h.hero} Builds`;
     $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
+    // Full Rotation needs the hero's ability numbers (base.rotation: Soldier: 76)
+    $('obj').querySelectorAll('option.rotObj').forEach(o => o.hidden = !h.base.rotation);
+    if (!h.base.rotation && ['rot', 'tank'].includes($('obj').value)) $('obj').value = 'life';
+    document.querySelectorAll('.rotHero').forEach(el => el.style.display = h.base.rotation ? '' : 'none');
     // Max DPS is the measured version of Max Weapon Output, so a hero with it doesn't get both
     // ... and a hero with a rocket model has its own Max DPS instead (switching heroes keeps you on Max DPS)
     const rocketKey = ((h.base.outputs || []).find(o => o.rocket) || {}).key;
@@ -136,6 +182,8 @@
     }
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
+    $('rotNote').textContent = h.base.rotation ? h.base.rotation._note.replace(/^Full Rotation: /, '') : '';
+    $('tankNote').textContent = h.base.rotation ? h.base.rotation.tank._note.replace(/^Tank Shredder: /, '') : '';
     document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.dpsHero').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
@@ -146,20 +194,13 @@
     document.querySelectorAll('.stallLifeOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
     $('lifeAPText').textContent = lp ? `I have ${lp.name} (+${lp.model.lifePerAP}% Max Life per 1% AP)` : '';
     $('lifeAPNote').textContent = lp ? `With ${lp.name}, every 1% Ability Power adds ${lp.model.lifePerAP}% Max Life, added to the same percentage as the % items (checked in the armory).` : '';
-    compute();
     savePrefs();
+    if (!compute()) return;
     renderBuy(); renderTable();
     if (dpsHero) { renderSplit(); renderCmp(); }
   }
 
   const scoreNum = s => O.stat ? String(s) : O.life || O.stall === 2 ? fmt(Math.round(s)) : f1(s);
-  // Pharah's best Max DPS builds, to compare other build types against
-  let RR, rrKey = '';
-  function rocketSearch() {
-    const key = JSON.stringify([$('hero').value, P]);
-    if (key !== rrKey) { RR = search(hero(), P, {out: 1, rocket: true}); rrKey = key; }
-    return RR;
-  }
   function scoreText(score) {
     return O.stat ? `${score}% ${O.stat.toUpperCase()}` : O.stall === 1 ? `${f1(score)}% of the time in the ice block` :
       O.rocket ? `${f1(score)} DPS` : O.out !== undefined ? `output ${f1(score)} (100 = no items, so ${f1(score / 100)}× the base)` : `${scoreNum(score)} ${O.unit}`;
@@ -200,22 +241,22 @@
       const st = new Float64Array(NF), out = new Float64Array(SCEN.length);
       for (const it of b.its) { const v = itemVec(it, P); for (let f = 0; f < NF; f++) st[f] += v[f]; }
       evalAll(st, P, out);
-      const s = out[susScen()], d = susSearch().at(money).score;
+      const s = out[susScen()], d = RD.at(money).score;
       if (P.acc < 100) { evalAll(st, perfectP, out); perfect = at100(out[susScen()]); }
-      const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall ? O.name : O.life ? 'Max Health' : 'the visor burst';
+      const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall || O.rot ? O.name : O.life ? 'Max Health' : 'the visor burst';
       dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}${perfect}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
-          ` (${O.scen === undefined ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
+          ` (${O.scen === undefined ? 'choose Max DPS' : 'untick Super Visor'} to see it).` : `That's also the best sustained DPS for this money.`);
     } else if (P.rk && !O.rocket) {
       // same for a hero with a rocket model (Pharah)
-      const s = rocketOf(b.st, P), d = rocketSearch().at(money).score;
+      const s = rocketOf(b.st, P), d = RR.at(money).score;
       if (P.rk.direct < 1) perfect = at100(rocketOf(b.st, perfectP));
       const what = O.stat ? STAT_NAME[O.stat] : O.life ? 'Max Health' : O.name;
       dps = `<br>DPS with these items: <b>${f1(s)} DPS</b>${perfect}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for Max DPS gets <b>${f1(d)} DPS</b> with this money (choose Max DPS to see it).` : `That's also the best DPS for this money.`);
     }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
-      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}${dps ? '' : perfect}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
+      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}${O.rot && P.acc < 100 ? at100(rotationOf(b.st, perfectP, O.tank && perfectP.tank)) : dps ? '' : perfect}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
   }
 
   function renderTable() {
@@ -300,12 +341,12 @@
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 250); };
   document.querySelectorAll('#form input').forEach(i => i.addEventListener('input', later));
-  ['optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
+  ['optVisor', 'optCg', 'optBarrier', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
   // picking one of the hero's output types loads its weapon share estimate
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });
   $('outW').addEventListener('input', later);
-  ['enemyDps', 'cubeHeal', 'direct', 'wacc'].forEach(id => $(id).addEventListener('input', later));
+  ['enemyDps', 'cubeHeal', 'direct', 'wacc', 'tankH', 'tankA', 'tankBonus'].forEach(id => $(id).addEventListener('input', later));
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
   $('hero').addEventListener('change', () => {
     const o = $('obj').value, wasDps = o === 'dps' || ($('obj').selectedOptions[0] || {}).textContent === 'Max DPS';
