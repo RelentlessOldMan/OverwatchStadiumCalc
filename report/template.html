@@ -29,6 +29,7 @@ p.lead{color:var(--muted);margin:0 0 18px}
 .chip{background:var(--chip);border-left:3px solid var(--c);border-radius:4px;padding:1px 7px;font-size:12.5px;white-space:nowrap}
 .chip.Weapon{--c:var(--w)}.chip.Ability{--c:var(--a)}.chip.Survival{--c:var(--s)}.chip.Gadget{--c:var(--g)}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+.form2{margin-top:10px}
 .form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
 .form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
 .opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -67,9 +68,9 @@ details summary{cursor:pointer;font-weight:600}
 
 <div class="panel" id="picker">
   <div class="form">
-    <label>Role<select id="role"><option value="">All</option><option>Tank</option><option>Damage</option><option>Support</option></select></label>
-    <label>Hero<select id="hero"></select></label>
-    <label>Build type<select id="obj">
+    <label>Role<select autocomplete="off" id="role"><option value="">All</option><option>Tank</option><option>Damage</option><option>Support</option></select></label>
+    <label>Hero<select autocomplete="off" id="hero"></select></label>
+    <label>Build type<select autocomplete="off" id="obj">
       <optgroup id="heroGroup" label="This hero">
       <option value="dps">Max DPS</option>
       <option value="stall" class="stallObj">Max Stall (Ice Block)</option><option value="stallLife" class="stallObj">Stall + Health</option></optgroup>
@@ -77,25 +78,25 @@ details summary{cursor:pointer;font-weight:600}
       <option value="life">Max Health</option>
       <option value="out:weapon">Max Weapon Output</option><option value="out:ability">Max Ability Output</option>
       <option value="wp">Max Weapon Power</option><option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></optgroup></select></label>
-    <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
-    <label class="stallLifeOpt" title="How much damage per second enemies deal to you while you're out of the ice block">Enemy damage/sec on you<input type="number" id="enemyDps" value="150" min="0" step="25"></label>
-    <label class="stallLifeOpt" title="Healing per second inside the ice block, before Ability Power (live Overwatch value: 150 over 4s)">Ice block healing/sec<input type="number" id="cubeHeal" value="37.5" min="0" step="2.5"></label>
-    <label class="rkOpt" title="Seconds of fighting the build is scored over; you start it with every ability ready, so longer fights count cooldowns more and starting charges less">Fight length (s)<input type="number" id="fight" value="10" min="1" step="1"></label>
-    <label title="Share of your rockets that hit an enemy's body or head directly (not splash off the ground or a wall)">Direct hits (% of rockets)<input type="number" id="direct" value="15" min="0" max="100" step="5"></label>
-    <label class="rkOpt" title="Average damage of a rocket that isn't a direct hit, counting misses as 0: splash does up to 80 right next to the enemy, less further away. From post-game stats: (weapon accuracy − direct hit accuracy) x about 40 / (100 − direct hit accuracy); 30% and 15% give about 7">Non-direct rocket damage (avg)<input type="number" id="splash" value="7" min="0" max="80" step="5"></label>
-    <label title="Share of Triple Volley rockets that hit directly. Each one counts as its own direct hit for Cyclic Salvo (checked in game), but they don't home with Heat Seekers, so this is usually lower">Volley direct hits (%)<input type="number" id="directV" value="10" min="0" max="100" step="5"></label>
-    <label class="dpsOpt" title="Share of your shots that hit, from post-game stats (Weapon Accuracy). Counts for sustained fire only: the Super Visor burst aims for you, so every visor shot hits">Accuracy (%)<input type="number" id="acc" value="40" min="0" max="100" step="1"></label>
-    <label class="dpsOpt" title="Share of your hits that are headshots (critical hits), for sustained fire only; the visor hits the body">Headshots (% of hits)<input type="number" id="hs" value="0" min="0" max="100" step="1"></label>
-    <label class="outMix" title="How much of this hero's output comes from the weapon with no items bought; the rest comes from abilities">Weapon share, no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
+    <label>Money to spend<input autocomplete="off" type="number" id="money" value="10000" step="250" min="0"></label>
+  </div>
+  <div class="form form2">
+    <label class="stallLifeOpt" title="How much damage per second enemies deal to you while you're out of the ice block">Enemy damage/sec on you<input autocomplete="off" type="number" id="enemyDps" value="150" min="0" step="25"></label>
+    <label class="stallLifeOpt" title="Healing per second inside the ice block, before Ability Power (live Overwatch value: 150 over 4s)">Ice block healing/sec<input autocomplete="off" type="number" id="cubeHeal" value="37.5" min="0" step="2.5"></label>
+    <label class="rkOpt" title="Weapon Accuracy from your post-game stats: the share of rockets that do any damage, direct or splash">Weapon accuracy (%)<input autocomplete="off" type="number" id="wacc" value="30" min="0" max="100" step="1"></label>
+    <label class="rkOpt" title="Direct Hit Accuracy from your post-game stats: the share of rockets that hit an enemy directly (120 damage; headshots do the same). The rest of your accurate rockets count as splash, about 40 damage on average (up to 80 right next to the enemy). Triple Volley rockets are assumed to hit directly as often">Direct hit accuracy (%)<input autocomplete="off" type="number" id="direct" value="15" min="0" max="100" step="1"></label>
+    <label class="dpsOpt" title="Share of your shots that hit, from post-game stats (Weapon Accuracy). Counts for sustained fire only: the Super Visor burst aims for you, so every visor shot hits">Accuracy (%)<input autocomplete="off" type="number" id="acc" value="40" min="0" max="100" step="1"></label>
+    <label class="dpsOpt" title="Share of your hits that are headshots (critical hits), for sustained fire only; the visor hits the body">Headshots (% of hits)<input autocomplete="off" type="number" id="hs" value="10" min="0" max="100" step="1"></label>
+    <label class="outMix" title="How much of this hero's output comes from the weapon with no items bought; the rest comes from abilities">Weapon share, no items (%)<input autocomplete="off" type="number" id="outW" value="50" min="0" max="100" step="5"></label>
   </div>
   <div class="opts">
-    <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
-    <label class="chk dpsHero"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
-    <label class="chk outOpt"><input type="checkbox" id="optCond" checked> Count conditional AP (Superflexor stacks, Vitality Amplifier above half Life, Charged Plating after your first ult)</label>
-    <label class="chk"><input type="checkbox" id="optVolley"> <span id="optVolleyText"></span></label>
-    <label class="chk"><input type="checkbox" id="optSalvo"> <span id="optSalvoText"></span></label>
-    <label class="chk" id="powASLabel"><input type="checkbox" id="optPowAS"> <span id="powASText"></span></label>
-    <label class="chk lifeOpt"><input type="checkbox" id="optLifeAP"> <span id="lifeAPText"></span></label>
+    <label class="chk dpsOpt"><input autocomplete="off" type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
+    <label class="chk dpsHero"><input autocomplete="off" type="checkbox" id="optCg"> I have the Chaingun power</label>
+    <label class="chk outOpt"><input autocomplete="off" type="checkbox" id="optCond" checked> Count conditional AP (Superflexor stacks, Vitality Amplifier above half Life, Charged Plating after your first ult)</label>
+    <label class="chk"><input autocomplete="off" type="checkbox" id="optVolley"> <span id="optVolleyText"></span></label>
+    <label class="chk"><input autocomplete="off" type="checkbox" id="optSalvo"> <span id="optSalvoText"></span></label>
+    <label class="chk" id="powASLabel"><input autocomplete="off" type="checkbox" id="optPowAS"> <span id="powASText"></span></label>
+    <label class="chk lifeOpt"><input autocomplete="off" type="checkbox" id="optLifeAP"> <span id="lifeAPText"></span></label>
   </div>
   <h3 style="margin:18px 0 6px" id="buyTitle">Buy these</h3>
   <div class="scroll"><table id="buy"></table></div>
@@ -106,17 +107,17 @@ details summary{cursor:pointer;font-weight:600}
 <h2>Assumptions</h2>
 <div class="panel">
   <div class="form" id="form">
-    <label>Base damage per shot<input type="number" id="dmg" value="18" step="0.5"></label>
-    <label>Base fire rate (shots/s)<input type="number" id="rate" value="9" step="0.1"></label>
-    <label>Base magazine<input type="number" id="mag" value="30"></label>
-    <label>Reload time (s)<input type="number" id="reload" value="1.55" step="0.05"></label>
-    <label>Visor window (s)<input type="number" id="window" value="0.5" step="0.05"></label>
-    <label>Item slots<input type="number" id="slots" value="6" min="1" max="6"></label>
-    <label>Crit multiplier<input type="number" id="critMult" value="2" step="0.1"></label>
-    <label>Budget table step<input type="number" id="step" value="5000" step="500"></label>
-    <label class="chk"><input type="checkbox" id="discrete"> Whole shots in visor window</label>
-    <label class="chk"><input type="checkbox" id="jammer" checked> Weapon Jammer +10% AS active</label>
-    <label class="chk"><input type="checkbox" id="hardlight" checked> Hardlight +5% WP in visor (Helix just used)</label>
+    <label>Base damage per shot<input autocomplete="off" type="number" id="dmg" value="18" step="0.5"></label>
+    <label>Base fire rate (shots/s)<input autocomplete="off" type="number" id="rate" value="9" step="0.1"></label>
+    <label>Base magazine<input autocomplete="off" type="number" id="mag" value="30"></label>
+    <label>Reload time (s)<input autocomplete="off" type="number" id="reload" value="1.55" step="0.05"></label>
+    <label>Visor window (s)<input autocomplete="off" type="number" id="window" value="0.5" step="0.05"></label>
+    <label>Item slots<input autocomplete="off" type="number" id="slots" value="6" min="1" max="6"></label>
+    <label>Crit multiplier<input autocomplete="off" type="number" id="critMult" value="2" step="0.1"></label>
+    <label>Budget table step<input autocomplete="off" type="number" id="step" value="5000" step="500"></label>
+    <label class="chk"><input autocomplete="off" type="checkbox" id="discrete"> Whole shots in visor window</label>
+    <label class="chk"><input autocomplete="off" type="checkbox" id="jammer" checked> Weapon Jammer +10% AS active</label>
+    <label class="chk"><input autocomplete="off" type="checkbox" id="hardlight" checked> Hardlight +5% WP in visor (Helix just used)</label>
   </div>
   <div class="note">The armory doesn't show the rifle's base numbers. Base damage is 18, measured on a training bot. Fire rate (9.0 shots/s) and reload (1.55s) were timed from a recording of the ammo counter over 5 magazines. The counter refills about 0.93s into the reload, but the next shot only comes about 1.55s after the gun would otherwise have fired, so 1.55s is the real downtime. Reload time doesn't change with Attack Speed.<br>
   "Whole shots" counts only complete shots fired in the window, with the first shot at the moment the visor starts, so Attack Speed only helps when it adds another shot. With it off, shots are averaged (rate × window), which is what you get on average across many visors.</div>
@@ -124,7 +125,7 @@ details summary{cursor:pointer;font-weight:600}
 
 <h2>Weapon Power vs Attack Speed split</h2>
 <div class="panel">
-  <div class="form" style="margin-bottom:8px"><label>Total WP + AS points to split (max 200)<input type="number" id="splitT" value="40" step="5" min="0" max="200"></label></div>
+  <div class="form" style="margin-bottom:8px"><label>Total WP + AS points to split (max 200)<input autocomplete="off" type="number" id="splitT" value="40" step="5" min="0" max="200"></label></div>
   <svg id="split" viewBox="0 0 700 260" width="100%" style="max-width:760px;display:block" preserveAspectRatio="xMidYMid meet"></svg>
   <div class="legend" id="splitLegend"></div>
   <div class="note">Each line is that scenario's damage (or DPS) as a percentage of its own best split, with no ammo items. The dot marks the best split.</div>

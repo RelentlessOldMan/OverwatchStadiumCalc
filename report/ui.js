@@ -12,15 +12,15 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps', 'directV', 'splash'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'acc', 'optCond', 'enemyDps', 'wacc', 'hs', 'cubeHeal'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     // the hit inputs (Pharah's, Soldier: 76's accuracy) got defaults from the user's post-game stats: drop values saved before that, once
-    if (!saved.v4) { delete saved.direct; delete saved.directV; delete saved.splash; delete saved.acc; }
+    if (!saved.v6) { delete saved.direct; delete saved.acc; delete saved.hs; }
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
   } catch (e) {}
   function savePrefs() {
-    try { localStorage.setItem('stadiumBuilds', JSON.stringify({v4: true, ...Object.fromEntries(PREFS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value]))})); } catch (e) {}
+    try { localStorage.setItem('stadiumBuilds', JSON.stringify({v6: true, ...Object.fromEntries(PREFS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value]))})); } catch (e) {}
   }
 
   // the hero list, filtered by the role dropdown
@@ -47,7 +47,8 @@
   // the note for the current output build type: the hero preset's, else the hero's note for Max Weapon/Ability Output (base.outNotes)
   const outNoteOf = () => { const d = outDef(), v = $('obj').value; return d ? d.note : ((HEROES[$('hero').value].base.outNotes || {})[v.slice(4)] || ''); };
   heroObjs(HEROES[$('hero').value]);
-  ['hero', 'obj', 'money', 'acc'].forEach(k => { const v = $(k).dataset.saved; if (v !== undefined && [...($(k).options || [{value: v}])].some(o => o.value === v)) $(k).value = v; });
+  // every saved value except role (restored with the hero list above); a select only takes a value it offers
+  PREFS.filter(k => k !== 'role').forEach(k => { const v = $(k).dataset.saved; if (v !== undefined && [...($(k).options || [{value: v}])].some(o => o.value === v)) $(k).value = v; });
 
   const hero = () => HEROES[$('hero').value];
   // only heroes with measured weapon numbers get the DPS model (Soldier for now)
@@ -60,11 +61,12 @@
   const asPower = () => (hero().powers || []).find(p => p.model && p.model.as);
   const modelPower = k => (hero().powers || []).find(p => p.model && p.model[k]);
   // the rocket model (Pharah): base numbers from the data file, Triple Volley / Cyclic Salvo from the checkboxes
-  const rkParams = () => { const r = hero().base.rockets; return r && {...r, fight: Math.max(1, parseFloat($('fight').value) || 10),
+  const rkParams = () => { const r = hero().base.rockets; return r && {...r, fight: 10, // scored over a 10s fight that starts with every ability ready
     volley: !!modelPower('volley') && $('optVolley').checked,
     salvo: !!modelPower('salvo') && $('optSalvo').checked, direct: Math.max(0, Math.min(100, parseFloat($('direct').value) || 0)) / 100,
- splash: Math.max(0, parseFloat($('splash').value) || 0),
-    directV: Math.max(0, Math.min(100, parseFloat($('directV').value) || 0)) / 100}; };
+
+    // non-direct rockets: the accurate ones splash for about 40 on average, the rest miss
+    splash: Math.max(0, (parseFloat($('wacc').value) || 0) - (parseFloat($('direct').value) || 0)) * 40 / Math.max(1, 100 - (parseFloat($('direct').value) || 0))}; };
   function params() {
     const num = id => parseFloat($(id).value);
     return {dmg: num('dmg'), rate: num('rate'), mag: num('mag'), reload: num('reload'), window: num('window'),
@@ -130,8 +132,6 @@
     const isRk = !!(od && od.rocket);
     if (isRk) document.querySelectorAll('.outOpt').forEach(el => el.style.display = 'none');   // rockets don't use Ability Power
     document.querySelectorAll('.rkOpt').forEach(el => el.style.display = isRk ? '' : 'none');
-    $('direct').parentNode.style.display = isRk ? '' : 'none';
-    $('directV').parentNode.style.display = isRk && modelPower('volley') && $('optVolley').checked ? '' : 'none';
     for (const [id, k] of [['optVolley', 'volley'], ['optSalvo', 'salvo']]) {
       const pw = modelPower(k);
       $(id).parentNode.style.display = isRk && pw ? '' : 'none';
@@ -185,6 +185,12 @@
       (hasStall() ? ` · ${f1(100 * stallOf(b.st, P))}% in the ice block` : '') +
       (b.st[5] && O.scen !== undefined && SCEN[O.scen].visor ? ` · +${b.st[5]}% WP from Hardlight in the visor` : '') +
       (O.out !== undefined && outNoteOf() ? `<br>${esc(outNoteOf())}` : '');
+    // the same items if every shot hit, for comparison (Pharah: every rocket a direct hit; Soldier: 76 keeps the headshot share)
+    const perfectP = {...P, acc: 100, rk: P.rk && {...P.rk, direct: 1, splash: 0}};
+    const at100 = v => ` (<b>${f1(v)} DPS</b> at 100% accuracy${O.rocket ? ', every rocket a direct hit' : ''})`;
+    let perfect = '';
+    if (O.rocket && P.rk.direct < 1) perfect = at100(rocketOf(b.st, perfectP));
+    else if (O.scen !== undefined && !SCEN[O.scen].visor && P.acc < 100) { const out = new Float64Array(SCEN.length); evalAll(b.st, perfectP, out); perfect = at100(out[O.scen]); }
     // every build type also shows the build's sustained DPS (what it does once the visor is over)
     let dps = '';
     if (hasDps() && O.scen !== susScen()) {
@@ -192,13 +198,14 @@
       for (const it of b.its) { const v = itemVec(it, P); for (let f = 0; f < NF; f++) st[f] += v[f]; }
       evalAll(st, P, out);
       const s = out[susScen()], d = susSearch().at(money).score;
+      if (P.acc < 100) { evalAll(st, perfectP, out); perfect = at100(out[susScen()]); }
       const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall ? O.name : O.life ? 'Max Health' : 'the visor burst';
-      dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}. ` +
+      dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}${perfect}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
           ` (${O.scen === undefined ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
     }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
-      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
+      `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}${dps ? '' : perfect}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
   }
 
   function renderTable() {
@@ -288,7 +295,7 @@
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });
   $('outW').addEventListener('input', later);
-  ['enemyDps', 'cubeHeal', 'fight', 'direct', 'directV', 'splash'].forEach(id => $(id).addEventListener('input', later));
+  ['enemyDps', 'cubeHeal', 'direct', 'wacc'].forEach(id => $(id).addEventListener('input', later));
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
   $('hero').addEventListener('change', () => {
     const o = $('obj').value, wasDps = o === 'dps' || ($('obj').selectedOptions[0] || {}).textContent === 'Max DPS';
