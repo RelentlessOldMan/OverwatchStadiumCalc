@@ -140,7 +140,7 @@
     document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
     const ap = asPower();
     $('powASLabel').style.display = ap && $('obj').value.startsWith('out:') ? '' : 'none';
-    $('powASText').textContent = ap ? `I have ${ap.name} (+${ap.model.as}% Attack Speed while you keep hitting)` : '';
+    $('powASText').textContent = ap ? `I have ${ap.name} (+${ap.model.as}% Attack Speed, counted at full stacks the whole fight; it takes 3 to 5 hits to build, so it's worth less in short fights)` : '';
     document.querySelectorAll('.stallOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
     document.querySelectorAll('.stallLifeOpt').forEach(el => el.style.display = $('obj').value === 'stallLife' ? '' : 'none');
     $('lifeAPText').textContent = lp ? `I have ${lp.name} (+${lp.model.lifePerAP}% Max Life per 1% AP)` : '';
