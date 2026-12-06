@@ -157,6 +157,13 @@
   }
 
   const scoreNum = s => O.stat ? String(s) : O.life || O.stall === 2 ? fmt(Math.round(s)) : f1(s);
+  // Pharah's best Max DPS builds, to compare other build types against
+  let RR, rrKey = '';
+  function rocketSearch() {
+    const key = JSON.stringify([$('hero').value, P]);
+    if (key !== rrKey) { RR = search(hero(), P, {out: 1, rocket: true}); rrKey = key; }
+    return RR;
+  }
   function scoreText(score) {
     return O.stat ? `${score}% ${O.stat.toUpperCase()}` : O.stall === 1 ? `${f1(score)}% of the time in the ice block` :
       O.rocket ? `${f1(score)} DPS` : O.out !== undefined ? `output ${f1(score)} (100 = no items, so ${f1(score / 100)}× the base)` : `${scoreNum(score)} ${O.unit}`;
@@ -203,6 +210,13 @@
       dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}${perfect}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
           ` (${O.scen === undefined ? 'choose Max DPS' : 'untick the visor box'} to see it).` : `That's also the best sustained DPS for this money.`);
+    } else if (P.rk && !O.rocket) {
+      // same for a hero with a rocket model (Pharah)
+      const s = rocketOf(b.st, P), d = rocketSearch().at(money).score;
+      if (P.rk.direct < 1) perfect = at100(rocketOf(b.st, perfectP));
+      const what = O.stat ? STAT_NAME[O.stat] : O.life ? 'Max Health' : O.name;
+      dps = `<br>DPS with these items: <b>${f1(s)} DPS</b>${perfect}. ` +
+        (s < d - 0.05 ? `These items are picked for ${what}; a build picked for Max DPS gets <b>${f1(d)} DPS</b> with this money (choose Max DPS to see it).` : `That's also the best DPS for this money.`);
     }
     $('buySum').innerHTML = `Total <b>${fmt(b.cost)}</b> (${fmt(money - b.cost)} left over) · ${stats}<br>` +
       `Result: <b>${scoreText(e.score)}</b>${O.sub ? ` (${O.sub.toLowerCase()})` : ''}${dps ? '' : perfect}. That is ${Math.round(100 * e.score / best)}% of the best build at any budget (${fmt(R.maxCost)} buys everything worth having).` + dps + next;
