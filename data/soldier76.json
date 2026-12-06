@@ -2,13 +2,15 @@
   "hero": "Soldier: 76", "role": "Damage",
   "captured": "2026-12-05, Stadium Range Armory (screenshots in shots/)",
   "base": {
-    "_note": "Not shown in the armory. Damage 18 confirmed in the range; reload not affected by Attack Speed (observed). Fire rate 9.0/s and reload 1.55s (last shot to next shot minus one shot interval) measured from a 60fps recording of the ammo counter, 5 magazines.",
+    "_note": "Not shown in the armory. Damage 18 confirmed in the range; reload not affected by Attack Speed (observed). Fire rate 9.0/s and reload 1.55s (last shot to next shot minus one shot interval) measured from a 60fps recording of the ammo counter, 5 magazines. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
     "damage": 18,
     "fireRate": 9,
     "magazine": 30,
     "reload": 1.55,
     "critMultiplier": 2.0,
-    "life": 250
+    "life": 250,
+    "lifePerK": 1,
+    "lifeFree": 3500
   },
   "powers": [
     {"name": "Peripheral Pulse", "text": "During [Tactical Visor], [Pulse Rifle] auto-aims at 1 additional enemy, dealing 50% reduced damage."},

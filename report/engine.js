@@ -88,23 +88,50 @@ function stallOf(st, P) {
   const D = P.cubeDur * (1 + st[12] / 100), C = P.cubeCd * Math.max(0, 1 - st[11] / 100);
   return Math.min(0.95, D / (D + C));
 }
-// Stall + Health: time to kill you when damage only lands outside the block, as Life / (1 - block share).
+// Stall + Health: how much damage it takes to kill you when damage (P.enemyDps) only lands outside the block and the
+// block heals P.cubeHeal per second, scaled by Ability Power (Cryo-Freeze is listed under Ability Power). Over one
+// block-and-cooldown cycle you lose enemyDps x cooldown and get back heal x duration, so the Life lasts
+// Life / ((1 - block share) - heal per cycle / (enemyDps x cycle)) of the enemy's damage. If the block heals all of it
+// back, you never die; that's capped at 20x Life so the search can still rank builds.
 function stallScore(st, P, kind) {
   const u = stallOf(st, P), L = lifeOf(st, P);
-  return kind === 1 ? 100 * u + L * 1e-6 : L / (1 - u);
+  if (kind === 1) return 100 * u + L * 1e-6;
+  const D = P.cubeDur * (1 + st[12] / 100), C = P.cubeCd * Math.max(0, 1 - st[11] / 100);
+  const heal = (P.cubeHeal || 0) * D * (1 + Math.min(100, st[4] + st[14]) / 100);
+  const net = (1 - u) - (P.enemyDps > 0 ? heal / (P.enemyDps * (D + C)) : 0);
+  return L / Math.max(0.05, net);
 }
 
 // Output index for heroes without measured weapon numbers, 100 = no items. Weapon output scales with
 // (1 + WP)(1 + AS) and ability output with (1 + AP) x uses per second, which is 1 / (1 - CDR) when the cooldown is
 // most of the cycle. w = share of the hero's output that comes from the weapon with no items (from base.outputs).
 // WP, AS and AP cap at 100% like the stat build types; ammo, reloads, crits and cast times are left out.
-function outputOf(st, w) {
-  const wpn = (1 + Math.min(100, st[0] + st[13]) / 100) * (1 + Math.min(100, st[1]) / 100);
+// asBase: Attack Speed a power gives while fighting (Pharah's Speed Kills at full stacks); 100 stays "no items" with it.
+function outputOf(st, w, asBase = 0) {
+  const wpn = (1 + Math.min(100, st[0] + st[13]) / 100) * (1 + Math.min(100, st[1] + asBase) / 100) / (1 + asBase / 100);
   const abl = (1 + Math.min(100, st[4] + st[14]) / 100) / Math.max(0.2, 1 - st[11] / 100);
   return 100 * (w * wpn + (1 - w) * abl);
 }
 
-// obj: {stat:'wp'|'as'|'ap'}, {out: weapon share 0..1}, {life: true}, {stall: 1 (block share, Health breaks ties) | 2 (Stall + Health)}
+// Rocket output for a hero with base.rockets (Pharah), 100 = no items with the same powers. Damage in a fight of
+// P.rk.fight seconds = (1 + WP) x (rockets + 0.2 x Triple Volley shots): rockets = rate x (1 + AS, Speed Kills included)
+// x fight; with Triple Volley each ability use makes the next rocket 3 x 40% = 1.2 rockets. Ability uses in the fight =
+// charges you start with + fight / (cooldown x (1 - CDR)); Extra Charge adds a Concussive Blast charge. With Cyclic
+// Salvo, rk.direct of the rockets are direct hits (a Triple Volley shot counts as one rocket). Ammo and reloads aren't counted.
+function rocketOf(st, P) {
+  const rk = P.rk, cdr = Math.max(0, 1 - st[11] / 100);
+  const dmg = (wp, as, c) => {
+    const rockets = rk.rate * (1 + as / 100) * rk.fight;
+    // Cyclic Salvo: each direct hit takes 1s off every cooldown, so cooldowns run (1 + hits per second) times as fast
+    const speed = 1 + (rk.salvo ? rk.direct * rockets / rk.fight : 0);
+    const uses = rk.volley ? rk.abilities.reduce((a, x) => a + (x.charges || 1) + (rk.extra && x.extra ? 1 : 0) + rk.fight * speed / (x.cd * c), 0) : 0;
+    return (1 + wp / 100) * (rockets + 0.2 * Math.min(uses, rockets));
+  };
+  const as0 = P.powerAS || 0;
+  return 100 * dmg(Math.min(100, st[0] + st[13]), Math.min(100, st[1] + as0), cdr) / dmg(0, as0, 1);
+}
+
+// obj: {stat:'wp'|'as'|'ap'}, {out: weapon share 0..1}, {rocket: true}, {life: true}, {stall: 1 (block share, Health breaks ties) | 2 (Stall + Health)}
 // or {scen: index into SCEN}.
 // Returns the best build for every budget (in 250 steps) up to the most a full build can cost.
 function search(data, P, obj) {
@@ -112,6 +139,7 @@ function search(data, P, obj) {
   // fields the objective can use; all scores rise with each of them (field 7 only lowers)
   const lifeC = P.lifePerAP ? [8, 9, 4] : [8, 9];
   const comps = obj.stat ? [STAT_FIELD[obj.stat]] : obj.life ? lifeC : obj.stall ? [...lifeC, 11, 12] :
+    obj.rocket ? (P.rk.volley ? [0, 1, 11, 13] : [0, 1, 13]) :
     obj.out !== undefined ? [0, 1, 4, 11, 13, 14].filter(c => obj.out > 0 || ![0, 1, 13].includes(c)).filter(c => obj.out < 1 || ![4, 11, 14].includes(c)) : [0, 1, 2, 3, 4, 5, 6];
   const useful = obj.scen === undefined ? comps : [0, 1, 2, 3, 5, 6];
   let items = data.items.map(it => ({it, v: itemVec(it, vp)})).filter(x => useful.some(c => x.v[c] > 0));
@@ -140,7 +168,8 @@ function search(data, P, obj) {
     count++;
     let score;
     if (sf >= 0) score = Math.min(100, st[sf]); else if (obj.life) score = lifeOf(st, P); else if (obj.stall) score = stallScore(st, P, obj.stall);
-    else if (obj.out !== undefined) score = outputOf(st, obj.out) + (st[8] - st[10] + st[9]) * 1e-6; else { evalAll(st, P, out); score = out[obj.scen]; }
+    else if (obj.rocket) score = rocketOf(st, P) + (st[8] - st[10] + st[9]) * 1e-6;
+    else if (obj.out !== undefined) score = outputOf(st, obj.out, P.powerAS || 0) + (st[8] - st[10] + st[9]) * 1e-6; else { evalAll(st, P, out); score = out[obj.scen]; }
     const b = cost / BIN | 0;
     if (score > bestS[b]) { bestS[b] = score; bestC[b] = idx.slice(); }
     if (depth === P.slots) return;
@@ -177,4 +206,4 @@ function buildInfo(R, combo, P) {
   return {st, cost, its: its.map(x => x.it), mag: Math.floor(P.mag * (1 + st[2] / 100))};
 }
 
-if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, lifeOf, stallOf, stallScore, outputOf, search, buildInfo};
+if (typeof module !== 'undefined') module.exports = {SCEN, NF, itemVec, stackSum, evalAll, lifeOf, stallOf, stallScore, outputOf, rocketOf, search, buildInfo};

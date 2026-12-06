@@ -78,12 +78,20 @@ details summary{cursor:pointer;font-weight:600}
       <option value="out:weapon">Max Weapon Output</option><option value="out:ability">Max Ability Output</option>
       <option value="wp">Max Weapon Power</option><option value="as">Max Attack Speed</option><option value="ap">Max Ability Power</option></optgroup></select></label>
     <label>Money to spend<input type="number" id="money" value="10000" step="250" min="0"></label>
-    <label class="outMix">Weapon share of output with no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
+    <label class="stallLifeOpt" title="How much damage per second enemies deal to you while you're out of the ice block">Enemy damage/sec on you<input type="number" id="enemyDps" value="150" min="0" step="25"></label>
+    <label class="stallLifeOpt" title="Healing per second inside the ice block, before Ability Power (live Overwatch value: 150 over 4s)">Ice block healing/sec<input type="number" id="cubeHeal" value="37.5" min="0" step="2.5"></label>
+    <label class="rkOpt" title="Seconds of fighting the build is scored over; you start it with every ability ready, so longer fights count cooldowns more and starting charges less">Fight length (s)<input type="number" id="fight" value="10" min="1" step="1"></label>
+    <label title="Share of your rockets that hit an enemy's body or head directly (not splash off the ground or a wall)">Direct hits (% of rockets)<input type="number" id="direct" value="40" min="0" max="100" step="5"></label>
+    <label class="outMix" title="How much of this hero's output comes from the weapon with no items bought; the rest comes from abilities">Weapon share, no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
   </div>
   <div class="opts">
     <label class="chk dpsOpt"><input type="checkbox" id="optVisor"> Optimize for the 0.5s Super Visor</label>
     <label class="chk dpsHero"><input type="checkbox" id="optCg"> I have the Chaingun power</label>
     <label class="chk outOpt"><input type="checkbox" id="optCond" checked> Count conditional AP (Superflexor stacks, Vitality Amplifier above half Life, Charged Plating after your first ult)</label>
+    <label class="chk" id="powASLabel"><input type="checkbox" id="optPowAS"> <span id="powASText"></span></label>
+    <label class="chk"><input type="checkbox" id="optVolley"> <span id="optVolleyText"></span></label>
+    <label class="chk"><input type="checkbox" id="optExtra"> <span id="optExtraText"></span></label>
+    <label class="chk"><input type="checkbox" id="optSalvo"> <span id="optSalvoText"></span></label>
     <label class="chk lifeOpt"><input type="checkbox" id="optLifeAP"> <span id="lifeAPText"></span></label>
   </div>
   <h3 style="margin:18px 0 6px" id="buyTitle">Buy these</h3>
@@ -140,7 +148,7 @@ details summary{cursor:pointer;font-weight:600}
   <li><b>Output build types</b> (Max Weapon Output, Max Ability Output, and each hero's own mixes of the two, such as Juno's Mediblaster + Torpedoes): an index where 100 is the hero with no items. Weapon output grows with (1 + WP)(1 + AS); ability output with (1 + AP) × (uses per second), taken as 1 ÷ (1 − cooldown reduction), which is right when the cooldown is most of the ability's cycle. The armory doesn't show the heroes' weapon or ability numbers, so a mixed build needs the weapon's share of the output with no items; each hero's own build types start from an estimate (see the note under the build), and you can change it. WP, AS and AP cap at 100% each. Ammo, reloads, crits, cast times, item effects that depend on the target, overhealth, and gadget activations are left out. When builds tie, the one with more item Health wins. <span id="outNote"></span></li>
   <li><b>Gadgets:</b> only their passive stats count (Health, Shields, cooldown reduction and so on). What they do when activated ("On Use") isn't modelled.</li>
   <li class="stallOpt"><b>Max Stall:</b> the share of the time Mei spends in the ice block if she uses Cryo-Freeze as soon as it's ready: duration ÷ (duration + cooldown). It uses the live Overwatch numbers (4s block, 12s cooldown starting when the block ends), because the armory doesn't show them; they haven't been measured in Stadium yet. Meicicle adds 25% duration and cooldown-reduction items add together. When two builds tie, the one with more Health wins.</li>
-  <li class="stallOpt"><b>Stall + Health:</b> how long enemies need to kill you if damage only lands while you're out of the block: Life ÷ (1 − share of time in the block). It trades Health against block time in one number. A build in the block 40% of the time with 600 Life scores 1,000.</li>
+  <li class="stallOpt"><b>Stall + Health:</b> how much damage it takes to kill you if enemies only hit you outside the block and the block heals you while you're in it. In each cooldown you lose (enemy damage per second × cooldown) and the block gives back (healing per second × block length × (1 + Ability Power)), so the score depends on how hard you're being hit: set that with "Enemy damage/sec on you". The healing rate is the live Overwatch value (150 over the 4s block), not measured in Stadium. With no healing it is Life ÷ (1 − share of time in the block): 600 Life in the block 40% of the time scores 1,000. If the block heals back everything you take, the score is capped at 20× Life.</li>
   <li class="stallOpt">Not counted for stalling: Ecopoint Cryobed's free block when you'd die (once a round), Vitality Amplifier's faster cooldowns below half Life, Vanadium Injection's cooldown reduction at full ult, overhealth (Ironclad, Lumérico), anything about Ice Wall (Ice Sheet, Twice as Ice), and gadget activations (Refresher's cooldown cut, Gadget Maximizer's gadget cooldown reduction). Buy Cryobed on top if a slot is spare: it's a guaranteed extra block.</li>
 </ul>
 <ul class="notes dpsHero">

@@ -7,9 +7,10 @@
     "lifePerK": 1,
     "lifeFree": 3500,
     "cube": {
-      "_note": "Cryo-Freeze length and cooldown are the live Overwatch values; the armory doesn't show them and they aren't measured in Stadium yet. The cooldown is taken to start when the ice block ends.",
+      "_note": "Cryo-Freeze length and cooldown are the live Overwatch values; the armory doesn't show them and they aren't measured in Stadium yet. The cooldown is taken to start when the ice block ends. Healing in the block is the live value too (150 over the 4s block, scaled here by Ability Power).",
       "dur": 4,
-      "cd": 12
+      "cd": 12,
+      "heal": 37.5
     }
   },
   "powers": [

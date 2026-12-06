@@ -1,5 +1,6 @@
 {
-  "hero": "Pharah", "role": "Damage",
+  "hero": "Pharah",
+  "role": "Damage",
   "captured": "2026-12-05",
   "base": {
     "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
@@ -8,29 +9,49 @@
     "lifeFree": 3500,
     "outputs": [
       {
-        "key": "all",
-        "name": "Rockets + Abilities",
-        "weapon": 85,
-        "note": "Pharah rockets plus Concussive Blast damage: Concussive Blast scales with Ability Power and cooldown reduction. Rockets are taken to give about 85% of your damage with no items; that share is a rough guess, so change it to suit your powers (Launch Vector and Triple Volley push it toward abilities)."
+        "key": "rockets",
+        "name": "Rocket Output",
+        "weapon": 100,
+        "rocket": true,
+        "note": "Pharah Rocket Output: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage; with Triple Volley, cooldown reduction and Extra Charge add more ability uses, each making the next rocket 3 rockets at 40%."
       }
     ],
     "outNotes": {
       "weapon": "Pharah: Max Weapon Output is pure rocket DPS: Rocket Launcher damage per second, which scales with Weapon Power and Attack Speed (the scopes on Vanadium Injection). Ammo, reloads and splash radius aren’t counted; Precision Targeting’s ammo refund and Blast Enhancer’s bigger radius are worth more than this shows if you land direct hits."
+    },
+    "rockets": {
+      "_note": "Live Overwatch numbers, not measured in Stadium: Rocket Launcher recovery 0.8s (1.25 rockets/s), Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s. Ammo and reloads aren't counted.",
+      "rate": 1.25,
+      "abilities": [
+        {
+          "name": "Concussive Blast",
+          "cd": 9,
+          "extra": true
+        },
+        {
+          "name": "Jump Jet",
+          "cd": 14
+        },
+        {
+          "name": "Jet Dash",
+          "cd": 8
+        }
+      ]
     }
   },
   "powers": [
     {"name": "Evasive Maneuvers", "text": "After using [Jump Jet], [Concussive Blast] gains homing and hinders enemies for 1.5s on direct hit."},
-    {"name": "Extra Charge", "text": "[Concussive Blast] gains 1 extra charge."},
+    {"name": "Extra Charge", "text": "[Concussive Blast] gains 1 extra charge.", "model": {"extraCharge": true}},
     {"name": "Launch Vector", "text": "Whenever you knockback an enemy with [Concussive Blast], fire 3 homing [Mini-Rockets] at them."},
     {"name": "Blitz Barrage", "text": "+40% [Barrage] Move Speed. After using [Jet Dash], fire a [Barrage] with 75% fewer [Mini-Rockets]."},
     {"name": "Carpet Bomb", "text": "+40% [Barrage] Move Speed. [Barrage] has 50% increased duration."},
     {"name": "Recursion Battery", "text": "[Mini-Rockets] gain 25% Ability Lifesteal."},
-    {"name": "Cyclic Salvo", "text": "[Rocket Launcher] direct hits grant 10 fuel and reduce your cooldowns by 1s."},
+    {"name": "Cyclic Salvo", "text": "[Rocket Launcher] direct hits grant 10 fuel and reduce your cooldowns by 1s.", "model": {"salvo": true}},
     {"name": "Fuel Depot", "text": "[Rocket Launcher] direct hits permanently increase your maximum fuel by 2, stacking up to 25 times."},
-    {"name": "Triple Volley", "text": "After using an ability or Gadget, your next [Primary Fire] fires 3 rockets that each deal 40% damage."},
+    {"name": "Triple Volley", "text": "After using an ability or Gadget, your next [Primary Fire] fires 3 rockets that each deal 40% damage.", "model": {"volley": true}},
     {"name": "Heat Seekers", "text": "After using [Jet Dash], your next [Primary Fire] locks onto enemies."},
     {"name": "Nosedive", "text": "Ability: While Airborne, use [Crouch] to dash towards the ground and restore 50% fuel. (6s Cooldown)."},
-    {"name": "Speed Kills", "text": "Dealing Weapon Damage grants 5% Move Speed and 3% Attack Speed for 3s, stacking up to 6 times. Direct hits grant double stacks."}
+    {"name": "Speed Kills", "text": "Dealing Weapon Damage grants 5% Move Speed and 3% Attack Speed for 3s, stacking up to 6 times. Direct hits grant double stacks.", "model": {"as": 18, "_note": "6 stacks x 3% Attack Speed, kept up while you keep hitting (each hit refreshes the 3s); the Move Speed is not counted."}}
   ],
   "items": [
     {"name": "Compensator", "tab": "Weapon", "rarity": "Common", "cost": 1000, "stats": {"wp": 5}},

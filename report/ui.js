@@ -12,7 +12,7 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'acc', 'optCond'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optExtra', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
@@ -54,13 +54,21 @@
   const hasStall = () => !!hero().base.cube;
   // a power that adds % Max Life per 1% Ability Power (Mei's Permafrost)
   const lifeAPPower = () => (hero().powers || []).find(p => p.model && p.model.lifePerAP);
+  // a power that gives Attack Speed while you keep hitting (Pharah's Speed Kills)
+  const asPower = () => (hero().powers || []).find(p => p.model && p.model.as);
+  const modelPower = k => (hero().powers || []).find(p => p.model && p.model[k]);
+  // the rocket model (Pharah): base numbers from the data file, Triple Volley / Extra Charge from the checkboxes
+  const rkParams = () => { const r = hero().base.rockets; return r && {...r, fight: Math.max(1, parseFloat($('fight').value) || 10),
+    volley: !!modelPower('volley') && $('optVolley').checked, extra: !!modelPower('extraCharge') && $('optExtra').checked,
+    salvo: !!modelPower('salvo') && $('optSalvo').checked, direct: Math.max(0, Math.min(100, parseFloat($('direct').value) || 0)) / 100}; };
   function params() {
     const num = id => parseFloat($(id).value);
     return {dmg: num('dmg'), rate: num('rate'), mag: num('mag'), reload: num('reload'), window: num('window'),
       slots: Math.max(1, Math.min(6, num('slots') | 0)), hs: num('hs') || 0, acc: isNaN(num('acc')) ? 100 : Math.max(0, Math.min(100, num('acc'))), critMult: num('critMult'), step: Math.max(250, num('step') || 5000),
       discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked,
       cond: $('optCond').checked, life: hero().base.life, lifePerK: hero().base.lifePerK, lifeFree: hero().base.lifeFree, lifePerAP: lifeAPPower() && $('optLifeAP').checked ? lifeAPPower().model.lifePerAP : 0,
-      cubeDur: hasStall() ? hero().base.cube.dur : 0, cubeCd: hasStall() ? hero().base.cube.cd : 0};
+      cubeDur: hasStall() ? hero().base.cube.dur : 0, cubeCd: hasStall() ? hero().base.cube.cd : 0,
+      cubeHeal: hasStall() ? (num('cubeHeal') || 0) : 0, powerAS: asPower() && $('optPowAS').checked ? asPower().model.as : 0, rk: rkParams(), enemyDps: num('enemyDps') || 0};
   }
   function objective() {
     const o = $('obj').value;
@@ -69,6 +77,7 @@
     if (o === 'stallLife') return {stall: 2, name: 'Stall + Health', unit: 'effective Life'};
     if (o === 'out:weapon') return {out: 1, name: 'Max Weapon Output', unit: 'output'};
     if (o === 'out:ability') return {out: 0, name: 'Max Ability Output', unit: 'output'};
+    if (o.startsWith('out:') && outDef() && outDef().rocket) return {out: 1, rocket: true, name: outDef().name, unit: 'output'};
     if (o.startsWith('out:')) { const d = outDef(); return {out: Math.max(0, Math.min(100, parseFloat($('outW').value) || 0)) / 100, name: d ? d.name : o, unit: 'output'}; }
     if (o !== 'dps') return {stat: o, name: 'Max ' + STAT_NAME[o], unit: '% ' + o.toUpperCase()};
     const v = $('optVisor').checked, cg = $('optCg').checked;
@@ -101,8 +110,11 @@
     $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
     if (!dpsHero && $('obj').value === 'dps') $('obj').value = 'life';
     // Max DPS is the measured version of Max Weapon Output, so a hero with it doesn't get both
-    $('obj').querySelector('option[value="out:weapon"]').hidden = dpsHero;
+    // ... and a hero with a rocket model has Rocket Output instead
+    const rocketKey = ((h.base.outputs || []).find(o => o.rocket) || {}).key;
+    $('obj').querySelector('option[value="out:weapon"]').hidden = dpsHero || !!rocketKey;
     if (dpsHero && $('obj').value === 'out:weapon') $('obj').value = 'dps';
+    if (rocketKey && $('obj').value === 'out:weapon') $('obj').value = 'out:' + rocketKey;
     $('obj').querySelectorAll('.stallObj').forEach(o => o.hidden = !hasStall());
     if (!hasStall() && $('obj').value.startsWith('stall')) $('obj').value = 'life';
     if (!$('obj').value) $('obj').value = 'life';
@@ -110,14 +122,27 @@
     $('heroGroup').hidden = ![...$('heroGroup').children].some(o => !o.hidden);
     const isOut = $('obj').value.startsWith('out:'), od = outDef();
     document.querySelectorAll('.outOpt').forEach(el => el.style.display = isOut ? '' : 'none');
-    document.querySelectorAll('.outMix').forEach(el => el.style.display = od ? '' : 'none');
+    document.querySelectorAll('.outMix').forEach(el => el.style.display = od && !od.rocket ? '' : 'none');
+    const isRk = !!(od && od.rocket);
+    if (isRk) document.querySelectorAll('.outOpt').forEach(el => el.style.display = 'none');   // rockets don't use Ability Power
+    document.querySelectorAll('.rkOpt').forEach(el => el.style.display = isRk ? '' : 'none');
+    $('direct').parentNode.style.display = isRk && modelPower('salvo') && $('optSalvo').checked ? '' : 'none';
+    for (const [id, k] of [['optVolley', 'volley'], ['optExtra', 'extraCharge'], ['optSalvo', 'salvo']]) {
+      const pw = modelPower(k);
+      $(id).parentNode.style.display = isRk && pw ? '' : 'none';
+      $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', extraCharge: ' (one more Concussive Blast to start the fight with)', salvo: ' (each direct hit takes 1s off your cooldowns; only adds damage with Triple Volley)'})[k] : '';
+    }
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
     const isDps = $('obj').value === 'dps';
     document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = isDps ? '' : 'none');
     document.querySelectorAll('.dpsHero').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
+    const ap = asPower();
+    $('powASLabel').style.display = ap && $('obj').value.startsWith('out:') ? '' : 'none';
+    $('powASText').textContent = ap ? `I have ${ap.name} (+${ap.model.as}% Attack Speed while you keep hitting)` : '';
     document.querySelectorAll('.stallOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
+    document.querySelectorAll('.stallLifeOpt').forEach(el => el.style.display = $('obj').value === 'stallLife' ? '' : 'none');
     $('lifeAPText').textContent = lp ? `I have ${lp.name} (+${lp.model.lifePerAP}% Max Life per 1% AP)` : '';
     $('lifeAPNote').textContent = lp ? `With ${lp.name}, every 1% Ability Power adds ${lp.model.lifePerAP}% Max Life, added to the same percentage as the % items (checked in the armory).` : '';
     compute();
@@ -253,11 +278,12 @@
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 250); };
   document.querySelectorAll('#form input').forEach(i => i.addEventListener('input', later));
-  ['optVisor', 'optCg', 'optLifeAP', 'optCond'].forEach(k => $(k).addEventListener('change', render));
+  ['optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optExtra', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
   // picking one of the hero's output types loads its weapon share estimate
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });
   $('outW').addEventListener('input', later);
+  ['enemyDps', 'cubeHeal', 'fight', 'direct'].forEach(id => $(id).addEventListener('input', later));
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
   $('hero').addEventListener('change', () => { const o = $('obj').value; heroObjs(hero()); if ([...$('obj').options].some(x => x.value === o)) $('obj').value = o; loadW(); renderItems(); render(); });
   loadW();
