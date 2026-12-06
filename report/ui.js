@@ -15,10 +15,12 @@
   const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps', 'directV', 'splash'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
+    // the hit inputs (Pharah's, Soldier: 76's accuracy) got defaults from the user's post-game stats: drop values saved before that, once
+    if (!saved.v4) { delete saved.direct; delete saved.directV; delete saved.splash; delete saved.acc; }
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
   } catch (e) {}
   function savePrefs() {
-    try { localStorage.setItem('stadiumBuilds', JSON.stringify(Object.fromEntries(PREFS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value])))); } catch (e) {}
+    try { localStorage.setItem('stadiumBuilds', JSON.stringify({v4: true, ...Object.fromEntries(PREFS.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value]))})); } catch (e) {}
   }
 
   // the hero list, filtered by the role dropdown
@@ -110,10 +112,10 @@
     $('h1').textContent = `${h.hero} Stadium Builds`;
     document.title = `${h.hero} Builds`;
     $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
-    if (!dpsHero && $('obj').value === 'dps') $('obj').value = 'life';
     // Max DPS is the measured version of Max Weapon Output, so a hero with it doesn't get both
-    // ... and a hero with a rocket model has its own Max DPS instead
+    // ... and a hero with a rocket model has its own Max DPS instead (switching heroes keeps you on Max DPS)
     const rocketKey = ((h.base.outputs || []).find(o => o.rocket) || {}).key;
+    if (!dpsHero && $('obj').value === 'dps') $('obj').value = rocketKey ? 'out:' + rocketKey : 'life';
     $('obj').querySelector('option[value="out:weapon"]').hidden = dpsHero || !!rocketKey;
     if (dpsHero && $('obj').value === 'out:weapon') $('obj').value = 'dps';
     if (rocketKey && $('obj').value === 'out:weapon') $('obj').value = 'out:' + rocketKey;
@@ -288,7 +290,13 @@
   $('outW').addEventListener('input', later);
   ['enemyDps', 'cubeHeal', 'fight', 'direct', 'directV', 'splash'].forEach(id => $(id).addEventListener('input', later));
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
-  $('hero').addEventListener('change', () => { const o = $('obj').value; heroObjs(hero()); if ([...$('obj').options].some(x => x.value === o)) $('obj').value = o; loadW(); renderItems(); render(); });
+  $('hero').addEventListener('change', () => {
+    const o = $('obj').value, wasDps = o === 'dps' || ($('obj').selectedOptions[0] || {}).textContent === 'Max DPS';
+    heroObjs(hero()); if ([...$('obj').options].some(x => x.value === o)) $('obj').value = o;
+    // Max DPS to Max DPS between heroes (Soldier: 76's measured rifle, Pharah's rockets)
+    const rk = ((hero().base.outputs || []).find(x => x.rocket) || {}).key;
+    if (wasDps) $('obj').value = hasDps() ? 'dps' : rk ? 'out:' + rk : $('obj').value;
+    loadW(); renderItems(); render(); });
   loadW();
   $('money').addEventListener('input', later);
   $('splitT').addEventListener('input', renderSplit);

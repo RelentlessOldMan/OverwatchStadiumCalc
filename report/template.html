@@ -81,9 +81,11 @@ details summary{cursor:pointer;font-weight:600}
     <label class="stallLifeOpt" title="How much damage per second enemies deal to you while you're out of the ice block">Enemy damage/sec on you<input type="number" id="enemyDps" value="150" min="0" step="25"></label>
     <label class="stallLifeOpt" title="Healing per second inside the ice block, before Ability Power (live Overwatch value: 150 over 4s)">Ice block healing/sec<input type="number" id="cubeHeal" value="37.5" min="0" step="2.5"></label>
     <label class="rkOpt" title="Seconds of fighting the build is scored over; you start it with every ability ready, so longer fights count cooldowns more and starting charges less">Fight length (s)<input type="number" id="fight" value="10" min="1" step="1"></label>
-    <label title="Share of your rockets that hit an enemy's body or head directly (not splash off the ground or a wall)">Direct hits (% of rockets)<input type="number" id="direct" value="40" min="0" max="100" step="5"></label>
-    <label class="rkOpt" title="Average damage of a rocket that isn't a direct hit: up to 80 splash right next to the enemy, less further away, 0 for a miss">Average splash damage<input type="number" id="splash" value="40" min="0" max="80" step="5"></label>
-    <label title="Share of Triple Volley rockets that hit directly. Each one counts as its own direct hit for Cyclic Salvo (checked in game), but they don't home with Heat Seekers, so this is usually lower">Volley direct hits (%)<input type="number" id="directV" value="20" min="0" max="100" step="5"></label>
+    <label title="Share of your rockets that hit an enemy's body or head directly (not splash off the ground or a wall)">Direct hits (% of rockets)<input type="number" id="direct" value="15" min="0" max="100" step="5"></label>
+    <label class="rkOpt" title="Average damage of a rocket that isn't a direct hit, counting misses as 0: splash does up to 80 right next to the enemy, less further away. From post-game stats: (weapon accuracy − direct hit accuracy) x about 40 / (100 − direct hit accuracy); 30% and 15% give about 7">Non-direct rocket damage (avg)<input type="number" id="splash" value="7" min="0" max="80" step="5"></label>
+    <label title="Share of Triple Volley rockets that hit directly. Each one counts as its own direct hit for Cyclic Salvo (checked in game), but they don't home with Heat Seekers, so this is usually lower">Volley direct hits (%)<input type="number" id="directV" value="10" min="0" max="100" step="5"></label>
+    <label class="dpsOpt" title="Share of your shots that hit, from post-game stats (Weapon Accuracy). Counts for sustained fire only: the Super Visor burst aims for you, so every visor shot hits">Accuracy (%)<input type="number" id="acc" value="40" min="0" max="100" step="1"></label>
+    <label class="dpsOpt" title="Share of your hits that are headshots (critical hits), for sustained fire only; the visor hits the body">Headshots (% of hits)<input type="number" id="hs" value="0" min="0" max="100" step="1"></label>
     <label class="outMix" title="How much of this hero's output comes from the weapon with no items bought; the rest comes from abilities">Weapon share, no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
   </div>
   <div class="opts">
@@ -110,8 +112,6 @@ details summary{cursor:pointer;font-weight:600}
     <label>Reload time (s)<input type="number" id="reload" value="1.55" step="0.05"></label>
     <label>Visor window (s)<input type="number" id="window" value="0.5" step="0.05"></label>
     <label>Item slots<input type="number" id="slots" value="6" min="1" max="6"></label>
-    <label>Accuracy % (sustained only)<input type="number" id="acc" value="100" min="0" max="100"></label>
-    <label>Headshot % of hits (sustained only)<input type="number" id="hs" value="0" min="0" max="100"></label>
     <label>Crit multiplier<input type="number" id="critMult" value="2" step="0.1"></label>
     <label>Budget table step<input type="number" id="step" value="5000" step="500"></label>
     <label class="chk"><input type="checkbox" id="discrete"> Whole shots in visor window</label>
