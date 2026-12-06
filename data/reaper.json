@@ -2,10 +2,11 @@
   "hero": "Reaper", "role": "Damage",
   "captured": "2026-12-05",
   "base": {
-    "_note": "Life 300 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
+    "_note": "Life 300 from the armory stat bar. Weapon numbers measured in the range 2026-12-06, not yet used by a DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
     "life": 300,
     "lifePerK": 1,
-    "lifeFree": 3500
+    "lifeFree": 3500,
+    "weapon": {"_note": "Hellfire Shotguns, full auto: one shot every 0.51s while held. Point-blank body shot 115 (live max 120, 20 pellets x 6; a few pellets likely missed the thin bot), about 92 from ~10m (falloff and spread). A point-blank shot mostly on the head did 219 (about x2). Magazine 8. Reload: the counter refills 0.72s after the last shot, next shot 1.98s after it (1.47s more than a normal gap).", "damage": 120, "pointBlank": 115, "at10m": 92, "interval": 0.51, "critMultiplier": 2.0, "magazine": 8, "reload": 1.47}
   },
   "powers": [
     {"name": "Harvest Fest", "text": "[Hellfire Shotgun] hits have a 20% chance to spawn a Soul Globe. When picked up, restore 15% Life, 15% Ammo, and gain 15% Move Speed for."},

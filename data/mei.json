@@ -2,7 +2,9 @@
   "hero": "Mei", "role": "Damage",
   "captured": "2026-12-05, Stadium Range Armory (screenshots in shots/mei/)",
   "base": {
-    "_note": "Life 300 from the armory stat bar. Life also rises lifePerK per 1,000 credits of build cost above lifeFree, inside the % multiplier (fitted to 27 armory readings, all within 1; AP itself adds nothing: ten AP-only items from 1,000 to 52,000 credits tracked cost, not AP). Weapon numbers (Endothermic Blaster stream and icicle) are not shown in the armory and are not measured yet, so there is no DPS model.",
+    "_note": "Life 300 from the armory stat bar. Life also rises lifePerK per 1,000 credits of build cost above lifeFree, inside the % multiplier (fitted to 27 armory readings, all within 1; AP itself adds nothing: ten AP-only items from 1,000 to 52,000 credits tracked cost, not AP). Weapon numbers measured in the range 2026-12-06 (floating damage numbers; 60fps recording of the ammo counter), not yet used by a DPS model.",
+    "weapon": {"_note": "Stream: 11 damage per 0.1s tick (110/s), no crits, 20 ammo/s. Icicle (right click): 85 body, 170 head, one every 0.80s, 10 ammo. Magazine 140. Reload: the counter refills 1.05s after the last ammo, next shot 0.6s later.",
+      "stream": {"dps": 110, "ammoPerSec": 20}, "icicle": {"damage": 85, "critMultiplier": 2.0, "interval": 0.8, "ammo": 10}, "magazine": 140, "reload": 1.65},
     "life": 300,
     "lifePerK": 1,
     "lifeFree": 3500,

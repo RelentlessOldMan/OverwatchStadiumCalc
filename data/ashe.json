@@ -2,10 +2,11 @@
   "hero": "Ashe", "role": "Damage",
   "captured": "2026-12-05",
   "base": {
-    "_note": "Life 250 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
+    "_note": "Life 250 from the armory stat bar. Weapon numbers measured in the range 2026-12-06, not yet used by a DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
     "life": 250,
     "lifePerK": 1,
-    "lifeFree": 3500
+    "lifeFree": 3500,
+    "weapon": {"_note": "The Viper is semi-automatic (one shot per click). Hip fire: 35 body, one shot every 0.26s (135 DPS). Scoped: 72 body, 144 head (x2), one shot every 0.68s (106 DPS). Hip headshots assumed x2 too. Magazine 12. Reload is shell by shell: first shell 0.70s after reloading starts, then one every 0.25s (empty to full 3.45s); firing interrupts it.", "hip": {"damage": 35, "interval": 0.26}, "scoped": {"damage": 72, "interval": 0.68}, "critMultiplier": 2.0, "magazine": 12, "reloadFirst": 0.7, "reloadPerShell": 0.25}
   },
   "powers": [
     {"name": "Fingertips", "text": "When you deal damage to a Burning enemy with [The Viper], restore 1 ammo."},

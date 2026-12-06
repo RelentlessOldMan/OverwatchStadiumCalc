@@ -2,10 +2,11 @@
   "hero": "Moira", "role": "Support",
   "captured": "2026-12-05",
   "base": {
-    "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
+    "_note": "Life 225 from the armory stat bar. Damage measured in the range 2026-12-06 (floating damage numbers), not yet used by a DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
     "life": 225,
     "lifePerK": 1,
     "lifeFree": 3500,
+    "weapon": {"_note": "Biotic Grasp damage beam (right click): about 13 every 0.2s = 65 DPS (189 in 2.9s held on one bot). Damage Biotic Orb: about 55 damage per second to each enemy it passes; one throw between two standing bots did 77 and 91 (168 total). Orb cooldown and total cap not measured.", "beamDps": 65, "orbDpsPerTarget": 55},
     "outputs": [
       {
         "key": "mix",

@@ -2,10 +2,11 @@
   "hero": "Juno", "role": "Support",
   "captured": "2026-12-05",
   "base": {
-    "_note": "Life 225 from the armory stat bar. Weapon and ability numbers are not shown in the armory and are not measured, so there is no DPS model. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
+    "_note": "Life 225 from the armory stat bar. Mediblaster measured in the range 2026-12-06 (floating damage numbers; 60fps recording of the ammo counter), not yet used by a DPS model; abilities not measured. Life per 1,000 credits spent is assumed to work as measured for Mei (not checked for this hero).",
     "life": 225,
     "lifePerK": 1,
     "lifeFree": 3500,
+    "weapon": {"_note": "Mediblaster: bursts of 4 projectiles, 22.5 damage each (90 per burst), headshots 45 (x2). One burst every 0.77s while held. 12 ammo per burst (3 per projectile), magazine 180 = 15 bursts. Reload: counter refills about 1.07s after the last burst ends; the next burst starts 2.12s after the last one (0.77s normal gap + 1.35s).", "damage": 22.5, "perBurst": 4, "burstInterval": 0.77, "critMultiplier": 2.0, "ammoPerBurst": 12, "magazine": 180, "reload": 1.35},
     "outputs": [
       {
         "key": "mix",
