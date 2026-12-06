@@ -113,9 +113,9 @@ function outputOf(st, w, asBase = 0) {
   return 100 * (w * wpn + (1 - w) * abl);
 }
 
-// Rocket output for a hero with base.rockets (Pharah), 100 = no items with the same powers. Damage in a fight of
-// P.rk.fight seconds = (1 + WP) x (shots + 0.2 x Triple Volley shots); with Triple Volley each ability use makes the
-// next shot 3 x 40% = 1.2 rockets. Shots are rk.gap / (1 + AS, Speed Kills included) apart, and every rk.mag shots
+// Rocket DPS for a hero with base.rockets (Pharah) over a fight of P.rk.fight seconds: (1 + WP) x damage of the shots /
+// fight. A rocket does rk.hit on a direct hit (rk.direct of normal shots) and rk.splash on average otherwise (misses
+// and splash falloff); with Triple Volley each ability use makes the next shot 3 rockets at 40% (rk.directV direct). Shots are rk.gap / (1 + AS, Speed Kills included) apart, and every rk.mag shots
 // that use ammo add a rk.reload pause that Attack Speed doesn't shorten (measured in the range); volley shots use no
 // ammo. An ability can be used again cooldown x (1 - CDR) after it ends (x.delay, the time it takes); uses in the fight =
 // charges you start with + fight / that. With Cyclic Salvo, rk.direct of the normal shots and rk.directV of each volley's
@@ -134,10 +134,10 @@ function rocketOf(st, P) {
       volley = Math.min(uses, shots);
       shots = (rk.fight + volley * r) / (g + r);
     }
-    return (1 + wp / 100) * (shots + 0.2 * volley);
+    const rocket = d => d * rk.hit + (1 - d) * rk.splash;
+    return (1 + wp / 100) * ((shots - volley) * rocket(rk.direct) + volley * 1.2 * rocket(rk.directV ?? rk.direct)) / rk.fight;
   };
-  const as0 = P.powerAS || 0;
-  return 100 * dmg(Math.min(100, st[0] + st[13]), Math.min(100, st[1] + as0), cdr) / dmg(0, as0, 1);
+  return dmg(Math.min(100, st[0] + st[13]), Math.min(100, st[1] + (P.powerAS || 0)), cdr);
 }
 
 // obj: {stat:'wp'|'as'|'ap'}, {out: weapon share 0..1}, {rocket: true}, {life: true}, {stall: 1 (block share, Health breaks ties) | 2 (Stall + Health)}

@@ -13,7 +13,7 @@
         "name": "Max DPS",
         "weapon": 100,
         "rocket": true,
-        "note": "Pharah Max DPS: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage, but Attack Speed doesn't shorten reloads (measured: +10% Attack Speed gives about +6.5% rockets); with Triple Volley, cooldown reduction adds more ability uses, each making the next rocket 3 rockets at 40% that use no ammo. Ammo items aren't counted yet."
+        "note": "Pharah Max DPS: rocket damage per second (Concussive Blast is for movement and knockback, not damage), from measured fire rate, reloads and 120 per direct hit; set your direct-hit % and average splash. Attack Speed doesn't shorten reloads, so +10% Attack Speed gives only about +7% rockets; with Triple Volley, each ability use makes the next rocket 3 rockets at 40% that use no ammo. Ammo items aren't counted yet."
       }
     ],
     "outNotes": {
@@ -21,6 +21,7 @@
     },
     "rockets": {
       "_note": "Measured in the range (2026-12-05): 6 rockets, 0.8s apart (Attack Speed shortens this); reload = a normal gap + 1.25s that Attack Speed does not shorten; Triple Volley shots use no ammo; direct hit 120 (head the same), splash up to 80 with falloff. Cooldowns (timed from the HUD): Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s, each starting when the ability ends (delay: 0.9s, 0.85s, 0.7s after the press). Cyclic Salvo: each of a Triple Volley's 3 rockets counts as a direct hit.",
+      "hit": 120,
       "gap": 0.8,
       "mag": 6,
       "reload": 1.25,
