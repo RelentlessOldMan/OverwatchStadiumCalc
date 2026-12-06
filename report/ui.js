@@ -126,28 +126,24 @@
     if (!$('obj').value) $('obj').value = 'life';
     // the hero's group only shows when the hero has build types of their own
     $('heroGroup').hidden = ![...$('heroGroup').children].some(o => !o.hidden);
-    const isOut = $('obj').value.startsWith('out:'), od = outDef();
-    document.querySelectorAll('.outOpt').forEach(el => el.style.display = isOut ? '' : 'none');
-    document.querySelectorAll('.outMix').forEach(el => el.style.display = od && !od.rocket ? '' : 'none');
-    const isRk = !!(od && od.rocket);
-    if (isRk) document.querySelectorAll('.outOpt').forEach(el => el.style.display = 'none');   // rockets don't use Ability Power
-    document.querySelectorAll('.rkOpt').forEach(el => el.style.display = isRk ? '' : 'none');
+    // every box and checkbox depends only on the hero, so the top part is the same for every build type
+    document.querySelectorAll('.outMix').forEach(el => el.style.display = (h.base.outputs || []).some(o => !o.rocket) ? '' : 'none');
+    document.querySelectorAll('.rkHero').forEach(el => el.style.display = rocketKey ? '' : 'none');
     for (const [id, k] of [['optVolley', 'volley'], ['optSalvo', 'salvo']]) {
       const pw = modelPower(k);
-      $(id).parentNode.style.display = isRk && pw ? '' : 'none';
+      $(id).parentNode.style.display = pw ? '' : 'none';
       $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', salvo: " (each direct hit takes 1s off your cooldowns, and each of a volley's 3 rockets counts; only adds damage with Triple Volley)"})[k] : '';
     }
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
-    const isDps = $('obj').value === 'dps';
-    document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = isDps ? '' : 'none');
+    document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.dpsHero').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
     const ap = asPower();
-    $('powASLabel').style.display = ap && $('obj').value.startsWith('out:') ? '' : 'none';
+    $('powASLabel').style.display = ap ? '' : 'none';
     $('powASText').textContent = ap ? `I have ${ap.name} (+${ap.model.as}% Attack Speed, counted at full stacks the whole fight; it takes 3 to 5 hits to build, so it's worth less in short fights)` : '';
     document.querySelectorAll('.stallOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
-    document.querySelectorAll('.stallLifeOpt').forEach(el => el.style.display = $('obj').value === 'stallLife' ? '' : 'none');
+    document.querySelectorAll('.stallLifeOpt').forEach(el => el.style.display = hasStall() ? '' : 'none');
     $('lifeAPText').textContent = lp ? `I have ${lp.name} (+${lp.model.lifePerAP}% Max Life per 1% AP)` : '';
     $('lifeAPNote').textContent = lp ? `With ${lp.name}, every 1% Ability Power adds ${lp.model.lifePerAP}% Max Life, added to the same percentage as the % items (checked in the armory).` : '';
     compute();
