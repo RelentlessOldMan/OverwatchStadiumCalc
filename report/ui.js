@@ -12,7 +12,7 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'fight', 'acc', 'optCond', 'enemyDps', 'directV'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     PREFS.forEach(k => { if (saved[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = saved[k]; else el.dataset.saved = saved[k]; });
@@ -60,7 +60,8 @@
   // the rocket model (Pharah): base numbers from the data file, Triple Volley / Cyclic Salvo from the checkboxes
   const rkParams = () => { const r = hero().base.rockets; return r && {...r, fight: Math.max(1, parseFloat($('fight').value) || 10),
     volley: !!modelPower('volley') && $('optVolley').checked,
-    salvo: !!modelPower('salvo') && $('optSalvo').checked, direct: Math.max(0, Math.min(100, parseFloat($('direct').value) || 0)) / 100}; };
+    salvo: !!modelPower('salvo') && $('optSalvo').checked, direct: Math.max(0, Math.min(100, parseFloat($('direct').value) || 0)) / 100,
+    directV: Math.max(0, Math.min(100, parseFloat($('directV').value) || 0)) / 100}; };
   function params() {
     const num = id => parseFloat($(id).value);
     return {dmg: num('dmg'), rate: num('rate'), mag: num('mag'), reload: num('reload'), window: num('window'),
@@ -127,10 +128,11 @@
     if (isRk) document.querySelectorAll('.outOpt').forEach(el => el.style.display = 'none');   // rockets don't use Ability Power
     document.querySelectorAll('.rkOpt').forEach(el => el.style.display = isRk ? '' : 'none');
     $('direct').parentNode.style.display = isRk && modelPower('salvo') && $('optSalvo').checked ? '' : 'none';
+    $('directV').parentNode.style.display = isRk && modelPower('salvo') && $('optSalvo').checked && modelPower('volley') && $('optVolley').checked ? '' : 'none';
     for (const [id, k] of [['optVolley', 'volley'], ['optSalvo', 'salvo']]) {
       const pw = modelPower(k);
       $(id).parentNode.style.display = isRk && pw ? '' : 'none';
-      $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', salvo: ' (each direct hit takes 1s off your cooldowns; only adds damage with Triple Volley)'})[k] : '';
+      $(id + 'Text').textContent = pw ? `I have ${pw.name}` + ({volley: ' (each ability use makes the next rocket 3 rockets at 40%)', salvo: ' (each direct hit takes 1s off your cooldowns, and each of a volley's 3 rockets counts; only adds damage with Triple Volley)'})[k] : '';
     }
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
@@ -283,7 +285,7 @@
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });
   $('outW').addEventListener('input', later);
-  ['enemyDps', 'cubeHeal', 'fight', 'direct'].forEach(id => $(id).addEventListener('input', later));
+  ['enemyDps', 'cubeHeal', 'fight', 'direct', 'directV'].forEach(id => $(id).addEventListener('input', later));
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
   $('hero').addEventListener('change', () => { const o = $('obj').value; heroObjs(hero()); if ([...$('obj').options].some(x => x.value === o)) $('obj').value = o; loadW(); renderItems(); render(); });
   loadW();

@@ -82,6 +82,7 @@ details summary{cursor:pointer;font-weight:600}
     <label class="stallLifeOpt" title="Healing per second inside the ice block, before Ability Power (live Overwatch value: 150 over 4s)">Ice block healing/sec<input type="number" id="cubeHeal" value="37.5" min="0" step="2.5"></label>
     <label class="rkOpt" title="Seconds of fighting the build is scored over; you start it with every ability ready, so longer fights count cooldowns more and starting charges less">Fight length (s)<input type="number" id="fight" value="10" min="1" step="1"></label>
     <label title="Share of your rockets that hit an enemy's body or head directly (not splash off the ground or a wall)">Direct hits (% of rockets)<input type="number" id="direct" value="40" min="0" max="100" step="5"></label>
+    <label title="Share of Triple Volley rockets that hit directly. Each one counts as its own direct hit for Cyclic Salvo (checked in game), but they don't home with Heat Seekers, so this is usually lower">Volley direct hits (%)<input type="number" id="directV" value="20" min="0" max="100" step="5"></label>
     <label class="outMix" title="How much of this hero's output comes from the weapon with no items bought; the rest comes from abilities">Weapon share, no items (%)<input type="number" id="outW" value="50" min="0" max="100" step="5"></label>
   </div>
   <div class="opts">

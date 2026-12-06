@@ -20,22 +20,25 @@
       "weapon": "Pharah: Max Weapon Output is pure rocket DPS: Rocket Launcher damage per second, which scales with Weapon Power and Attack Speed (the scopes on Vanadium Injection). Ammo, reloads and splash radius aren’t counted; Precision Targeting’s ammo refund and Blast Enhancer’s bigger radius are worth more than this shows if you land direct hits."
     },
     "rockets": {
-      "_note": "Measured in the range (2026-12-05): 6 rockets, 0.8s apart (Attack Speed shortens this); reload = a normal gap + 1.25s that Attack Speed does not shorten; Triple Volley shots use no ammo; direct hit 120 (head the same), splash up to 80 with falloff. Cooldowns are live Overwatch values, unmeasured: Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s.",
+      "_note": "Measured in the range (2026-12-05): 6 rockets, 0.8s apart (Attack Speed shortens this); reload = a normal gap + 1.25s that Attack Speed does not shorten; Triple Volley shots use no ammo; direct hit 120 (head the same), splash up to 80 with falloff. Cooldowns (timed from the HUD): Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s, each starting when the ability ends (delay: 0.9s, 0.85s, 0.7s after the press). Cyclic Salvo: each of a Triple Volley's 3 rockets counts as a direct hit.",
       "gap": 0.8,
       "mag": 6,
       "reload": 1.25,
       "abilities": [
         {
           "name": "Concussive Blast",
-          "cd": 9
+          "cd": 9,
+          "delay": 0.9
         },
         {
           "name": "Jump Jet",
-          "cd": 14
+          "cd": 14,
+          "delay": 0.85
         },
         {
           "name": "Jet Dash",
-          "cd": 8
+          "cd": 8,
+          "delay": 0.7
         }
       ]
     }

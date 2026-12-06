@@ -117,18 +117,20 @@ function outputOf(st, w, asBase = 0) {
 // P.rk.fight seconds = (1 + WP) x (shots + 0.2 x Triple Volley shots); with Triple Volley each ability use makes the
 // next shot 3 x 40% = 1.2 rockets. Shots are rk.gap / (1 + AS, Speed Kills included) apart, and every rk.mag shots
 // that use ammo add a rk.reload pause that Attack Speed doesn't shorten (measured in the range); volley shots use no
-// ammo. Ability uses in the fight = charges you start with + fight / (cooldown x (1 - CDR)). With Cyclic Salvo,
-// rk.direct of the shots are direct hits (a Triple Volley shot counts as one).
+// ammo. An ability can be used again cooldown x (1 - CDR) after it ends (x.delay, the time it takes); uses in the fight =
+// charges you start with + fight / that. With Cyclic Salvo, rk.direct of the normal shots and rk.directV of each volley's
+// 3 rockets are direct hits, each taking 1s off every cooldown (each volley rocket counts: checked in game).
 function rocketOf(st, P) {
   const rk = P.rk, cdr = Math.max(0, 1 - st[11] / 100);
   const dmg = (wp, as, c) => {
     const g = rk.gap / (1 + as / 100), r = rk.reload / rk.mag;   // seconds per shot, and reload time per ammo shot
     let shots = rk.fight / (g + r), volley = 0;
     // volleys save ammo, so more shots; with Cyclic Salvo more shots mean more volleys: settle it in a few rounds
-    for (let k = 0; k < 6; k++) {
-      // Cyclic Salvo: each direct hit takes 1s off every cooldown, so cooldowns run (1 + hits per second) times as fast
-      const speed = 1 + (rk.salvo ? rk.direct * shots / rk.fight : 0);
-      const uses = rk.volley ? rk.abilities.reduce((a, x) => a + (x.charges || 1) + rk.fight * speed / (x.cd * c), 0) : 0;
+    for (let k = 0; k < 8; k++) {
+      // Cyclic Salvo: cooldowns run (1 + direct hits per second) times as fast
+      const hits = rk.salvo ? rk.direct * (shots - volley) + 3 * (rk.directV ?? rk.direct) * volley : 0;
+      const speed = 1 + hits / rk.fight;
+      const uses = rk.volley ? rk.abilities.reduce((a, x) => a + (x.charges || 1) + rk.fight / ((x.delay || 0) + x.cd * c / speed), 0) : 0;
       volley = Math.min(uses, shots);
       shots = (rk.fight + volley * r) / (g + r);
     }
