@@ -110,7 +110,7 @@
     $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
     if (!dpsHero && $('obj').value === 'dps') $('obj').value = 'life';
     // Max DPS is the measured version of Max Weapon Output, so a hero with it doesn't get both
-    // ... and a hero with a rocket model has Rocket Output instead
+    // ... and a hero with a rocket model has its own Max DPS instead
     const rocketKey = ((h.base.outputs || []).find(o => o.rocket) || {}).key;
     $('obj').querySelector('option[value="out:weapon"]').hidden = dpsHero || !!rocketKey;
     if (dpsHero && $('obj').value === 'out:weapon') $('obj').value = 'dps';

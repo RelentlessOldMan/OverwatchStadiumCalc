@@ -10,18 +10,20 @@
     "outputs": [
       {
         "key": "rockets",
-        "name": "Rocket Output",
+        "name": "Max DPS",
         "weapon": 100,
         "rocket": true,
-        "note": "Pharah Rocket Output: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage; with Triple Volley, cooldown reduction adds more ability uses, each making the next rocket 3 rockets at 40%."
+        "note": "Pharah Max DPS: rocket damage only (Concussive Blast is for movement and knockback, not damage). Weapon Power and Attack Speed add damage, but Attack Speed doesn't shorten reloads (measured: +10% Attack Speed gives about +6.5% rockets); with Triple Volley, cooldown reduction adds more ability uses, each making the next rocket 3 rockets at 40% that use no ammo. Ammo items aren't counted yet."
       }
     ],
     "outNotes": {
       "weapon": "Pharah: Max Weapon Output is pure rocket DPS: Rocket Launcher damage per second, which scales with Weapon Power and Attack Speed (the scopes on Vanadium Injection). Ammo, reloads and splash radius aren’t counted; Precision Targeting’s ammo refund and Blast Enhancer’s bigger radius are worth more than this shows if you land direct hits."
     },
     "rockets": {
-      "_note": "Live Overwatch numbers, not measured in Stadium: Rocket Launcher recovery 0.8s (1.25 rockets/s), Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s. Ammo and reloads aren't counted.",
-      "rate": 1.25,
+      "_note": "Measured in the range (2026-12-05): 6 rockets, 0.8s apart (Attack Speed shortens this); reload = a normal gap + 1.25s that Attack Speed does not shorten; Triple Volley shots use no ammo; direct hit 120 (head the same), splash up to 80 with falloff. Cooldowns are live Overwatch values, unmeasured: Concussive Blast 9s, Jump Jet 14s, Jet Dash 8s.",
+      "gap": 0.8,
+      "mag": 6,
+      "reload": 1.25,
       "abilities": [
         {
           "name": "Concussive Blast",

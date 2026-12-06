@@ -1,6 +1,7 @@
 # Time the ammo counter in a recording of the HUD's lower-right corner.
 # Every change of the left number is an event: a shot (count drops by 1) or a reload (back to full).
-# Usage: python tools/ammo_timing.py shots/video/ammo.mkv
+# Usage: python tools/ammo_timing.py shots/video/ammo.mkv [x0,y0,x1,y1]
+#   the optional box is the left number inside the 240x120 crop (Pharah's single digit sits further right: 90,35,132,85)
 import subprocess, sys, re, pathlib
 import numpy as np
 from PIL import Image
@@ -9,7 +10,7 @@ video = pathlib.Path(sys.argv[1])
 out = video.with_suffix("")
 out.mkdir(exist_ok=True)
 W, H = 240, 120
-NUM = (30, 35, 105, 85)   # left-number box inside the 240x120 crop
+NUM = tuple(int(v) for v in sys.argv[2].split(',')) if len(sys.argv) > 2 else (30, 35, 105, 85)   # left-number box inside the 240x120 crop
 
 # raw frames + their real timestamps
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout

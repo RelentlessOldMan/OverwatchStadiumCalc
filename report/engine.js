@@ -114,18 +114,25 @@ function outputOf(st, w, asBase = 0) {
 }
 
 // Rocket output for a hero with base.rockets (Pharah), 100 = no items with the same powers. Damage in a fight of
-// P.rk.fight seconds = (1 + WP) x (rockets + 0.2 x Triple Volley shots): rockets = rate x (1 + AS, Speed Kills included)
-// x fight; with Triple Volley each ability use makes the next rocket 3 x 40% = 1.2 rockets. Ability uses in the fight =
-// charges you start with + fight / (cooldown x (1 - CDR));. With Cyclic
-// Salvo, rk.direct of the rockets are direct hits (a Triple Volley shot counts as one rocket). Ammo and reloads aren't counted.
+// P.rk.fight seconds = (1 + WP) x (shots + 0.2 x Triple Volley shots); with Triple Volley each ability use makes the
+// next shot 3 x 40% = 1.2 rockets. Shots are rk.gap / (1 + AS, Speed Kills included) apart, and every rk.mag shots
+// that use ammo add a rk.reload pause that Attack Speed doesn't shorten (measured in the range); volley shots use no
+// ammo. Ability uses in the fight = charges you start with + fight / (cooldown x (1 - CDR)). With Cyclic Salvo,
+// rk.direct of the shots are direct hits (a Triple Volley shot counts as one).
 function rocketOf(st, P) {
   const rk = P.rk, cdr = Math.max(0, 1 - st[11] / 100);
   const dmg = (wp, as, c) => {
-    const rockets = rk.rate * (1 + as / 100) * rk.fight;
-    // Cyclic Salvo: each direct hit takes 1s off every cooldown, so cooldowns run (1 + hits per second) times as fast
-    const speed = 1 + (rk.salvo ? rk.direct * rockets / rk.fight : 0);
-    const uses = rk.volley ? rk.abilities.reduce((a, x) => a + (x.charges || 1) + rk.fight * speed / (x.cd * c), 0) : 0;
-    return (1 + wp / 100) * (rockets + 0.2 * Math.min(uses, rockets));
+    const g = rk.gap / (1 + as / 100), r = rk.reload / rk.mag;   // seconds per shot, and reload time per ammo shot
+    let shots = rk.fight / (g + r), volley = 0;
+    // volleys save ammo, so more shots; with Cyclic Salvo more shots mean more volleys: settle it in a few rounds
+    for (let k = 0; k < 6; k++) {
+      // Cyclic Salvo: each direct hit takes 1s off every cooldown, so cooldowns run (1 + hits per second) times as fast
+      const speed = 1 + (rk.salvo ? rk.direct * shots / rk.fight : 0);
+      const uses = rk.volley ? rk.abilities.reduce((a, x) => a + (x.charges || 1) + rk.fight * speed / (x.cd * c), 0) : 0;
+      volley = Math.min(uses, shots);
+      shots = (rk.fight + volley * r) / (g + r);
+    }
+    return (1 + wp / 100) * (shots + 0.2 * volley);
   };
   const as0 = P.powerAS || 0;
   return 100 * dmg(Math.min(100, st[0] + st[13]), Math.min(100, st[1] + as0), cdr) / dmg(0, as0, 1);
