@@ -169,7 +169,7 @@
     $('obj').querySelector('option[value=dps]').hidden = !dpsHero;
     // Full Rotation needs the hero's ability numbers (base.rotation: Soldier: 76)
     $('obj').querySelectorAll('option.rotObj').forEach(o => o.hidden = !h.base.rotation);
-    if (!h.base.rotation && ['rot', 'tank'].includes($('obj').value)) $('obj').value = 'life';
+    if (!h.base.rotation && ['rot', 'tank', 'field'].includes($('obj').value)) $('obj').value = 'life';
     document.querySelectorAll('.rotHero').forEach(el => el.style.display = h.base.rotation ? '' : 'none');
     // Max DPS is the measured version of Max Weapon Output, so a hero with it doesn't get both
     // ... and a hero with a rocket model has its own Max DPS instead (switching heroes keeps you on Max DPS)
@@ -220,11 +220,18 @@
 
   function renderBuy() {
     const money = Math.max(0, parseFloat($('money').value) || 0);
-    const e = R.at(money), b = buildInfo(R, e.combo, P);
+    const e = R.at(money), b = buildInfo(R, e.combo, P, money);
     $('buyTitle').textContent = `${O.name}: buy these with ${fmt(money)}`;
+    // items with exactly the same numbers as one in the build that the money left over also buys (the search buys the
+    // dearest; a cheaper one shows as a way to save money, a same-cost one as a choice of effect)
+    const left = money - b.cost, vec = it => Array.from(itemVec(it, {...P, lifePerK: 0})).join(), gad = b.its.some(x => x.gadget);
+    // when the score counts Life, a cheaper twin gives less of the Life every 1,000 credits spent, so it isn't the same score
+    const swaps = it => hero().items.filter(x => x !== it && !b.its.includes(x) && x.cost - it.cost <= left && (!x.gadget || it.gadget || !gad) && vec(x) === vec(it)
+      && !((O.life || O.stall) && x.cost < it.cost)).sort((a, c) => c.cost - a.cost).slice(0, 3);
+    const swapText = it => swaps(it).map(x => `<div class="swap">Same score: <span class="chip ${x.tab}">${esc(x.name)}</span> ${x.cost === it.cost ? 'same cost' : (x.cost > it.cost ? '+' : '−') + fmt(Math.abs(x.cost - it.cost))}${x.effect ? ' · ' + esc(x.effect) : ''}</div>`).join('');
     $('buy').innerHTML = '<tr><th>Item</th><th>Rarity</th><th>Tab</th><th class="n">Cost</th><th>Stats</th><th>Effect</th></tr>' +
       (b.its.length ? b.its.map(it => `<tr><td><span class="chip ${it.tab}">${esc(it.name)}</span></td><td class="r-${it.rarity}">${it.rarity}</td><td>${it.tab}${it.gadget ? ' (gadget)' : ''}</td>
-        <td class="n">${fmt(it.cost)}</td><td>${statsText(it)}</td><td style="color:var(--muted)">${esc(it.effect || '')}</td></tr>`).join('')
+        <td class="n">${fmt(it.cost)}</td><td>${statsText(it)}</td><td style="color:var(--muted)">${esc(it.effect || '')}${swapText(it)}</td></tr>`).join('')
         : '<tr><td colspan="6">Nothing useful is affordable yet.</td></tr>');
     const best = R.res[R.nb - 1].score;
     let next = '';
@@ -284,7 +291,7 @@
     for (const B of budgets) {
       const e = R.at(B);
       if (!e.combo) continue;
-      const info = buildInfo(R, e.combo, P);
+      const info = buildInfo(R, e.combo, P, B);
       const here = !marked && money < B + P.step && money >= B;
       if (here) marked = true;
       // mark what changed since the row above: new items outlined, sold ones struck through after them; a row with the same build is dimmed

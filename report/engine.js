@@ -149,7 +149,7 @@ function rotationOf(st, P, K) {
       if (pw.hunkerDown) hunkerEnd = t + pv.fieldDur / 2;
     }
     if (t >= fieldAt) { fieldAt = t + R.fieldCd * cdMul; use(); fieldEnd = t + pv.fieldDur; fieldExt = 0; }
-    let n = 0, E = Math.min(T, helixAt, fieldAt, barAt, bar > 0 ? barEnd : T, fieldEnd > t ? fieldEnd : T, hunkerEnd > t ? hunkerEnd : T, nextRun);
+    let n = 0, E = Math.min(T, helixAt, fieldAt, barAt, bar > 0 ? barEnd : T, fieldEnd > t && (pw.bioticBullseye || pw.auraCloud) ? fieldEnd : T, hunkerEnd > t ? hunkerEnd : T, nextRun);
     const inField = t < fieldEnd, inHunker = t < hunkerEnd;
     for (const e of hl) if (e > t) { n++; E = Math.min(E, e); }
     const inVisor = t < visorEnd;
@@ -372,9 +372,23 @@ function withAt(r) {
   return r;
 }
 
-function buildInfo(R, combo, P) {
+// The search keeps the cheapest of items with the same numbers (fast: the dearer ones never need trying). With money
+// given, the money left over then buys the best: each item is swapped for the dearest one with exactly the same numbers
+// it pays for (Multi-Tool for Cybervenom, same score plus an effect on top), so the score never changes.
+function buildInfo(R, combo, P, money) {
   const st = new Float64Array(NF); let cost = 0;
   const its = combo.map(i => R.items[i]);
+  if (money !== undefined) {
+    let left = money - its.reduce((a, x) => a + x.it.cost, 0);
+    // same numbers, leaving out the Life every 1,000 credits spent gives (field 10, part of field 8): the dearer item only gains from it
+    const same = (a, b) => a.v.every((f, k) => k === 10 || Math.abs(k === 8 ? f - a.v[10] - b.v[8] + b.v[10] : f - b.v[k]) < 1e-9);
+    for (let n = 0; n < its.length; n++) {
+      const x = its[n], gad = its.some(y => y !== x && y.it.gadget);
+      const up = R.items.filter(y => !its.includes(y) && same(y, x) && y.it.cost > x.it.cost && y.it.cost - x.it.cost <= left && !(y.it.gadget && gad))
+        .sort((a, b) => b.it.cost - a.it.cost)[0];
+      if (up) { left -= up.it.cost - x.it.cost; its[n] = up; }
+    }
+  }
   for (const x of its) { for (let f = 0; f < NF; f++) st[f] += x.v[f]; cost += x.it.cost; }
   its.sort((a, b) => b.it.cost - a.it.cost);
   return {st, cost, its: its.map(x => x.it), mag: Math.floor(P.mag * (1 + st[2] / 100))};
