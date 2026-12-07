@@ -11,8 +11,8 @@
     "life": 250,
     "lifePerK": 1,
     "lifeFree": 3500,
-    "rotation": {"_note": "Full Rotation: live Overwatch values, not measured in Stadium yet. Helix Rocket 120 damage (scales with Ability Power), 6s cooldown; Biotic Field 15s cooldown. Scored over a 60s fight that starts with both ready.", "helixCd": 6, "helixDmg": 120, "fieldCd": 15, "fight": 60,
-      "tank": {"_note": "Tank Shredder: live Overwatch values, not measured in Stadium. Armor takes 30% less damage per hit (damage over time ignores it). A barrier (Winston's bubble) has 700 HP, comes back 13s after it went up, and lasts at most 9s.", "armorDR": 30, "barrier": {"hp": 700, "cd": 13, "dur": 9}}}
+    "rotation": {"_note": "Full Rotation: live Overwatch values, not measured in Stadium yet. Helix Rocket 120 damage (scales with Ability Power), 6s cooldown; Biotic Field 15s cooldown. Scored over a 60s fight that starts with both ready.", "helixCd": 6, "helixDmg": 120, "fieldCd": 15, "fight": 60, "pwv": {"_note": "Power numbers, live Overwatch guesses: 80 of Helix's 120 is explosion (Cratered), Biotic Field heals 40/s for 5s, the enemy is in your field half the time (Aura Cloud).", "helixExplosion": 80, "fieldHeal": 40, "fieldDur": 5, "auraIn": 50},
+      "tank": {"_note": "Tank Shredder: live Overwatch values, not measured in Stadium. Armor takes 30% less damage per hit (damage over time ignores it).", "armorDR": 30}}
   },
   "powers": [
     {"name": "Peripheral Pulse", "text": "During [Tactical Visor], [Pulse Rifle] auto-aims at 1 additional enemy, dealing 50% reduced damage."},
@@ -70,7 +70,7 @@
     {"name": "Multi-Tool", "tab": "Ability", "rarity": "Rare", "cost": 4500, "stats": {"ap": 10, "cdr": 5}},
     {"name": "Vitality Amplifier", "tab": "Ability", "rarity": "Rare", "cost": 5000, "stats": {"shields": 25}, "effect": "While above 50% Life, gain 10% Ability Power. Otherwise, gain 15% Ability Lifesteal and abilities refresh 10% faster."},
     {"name": "Nano Cola", "tab": "Ability", "rarity": "Rare", "cost": 5500, "stats": {"ap": 15}},
-    {"name": "Battery Pack", "tab": "Ability", "rarity": "Rare", "cost": 4000, "hero": true, "stats": {"ap": 10}, "effect": "[Helix Rocket] damage reduces [Biotic Field] cooldown by 1s."},
+    {"name": "Battery Pack", "tab": "Ability", "rarity": "Rare", "cost": 4000, "hero": true, "stats": {"ap": 10}, "effect": "[Helix Rocket] damage reduces [Biotic Field] cooldown by 1s.", "model": {"helixFieldCd": 1}},
     {"name": "Bomb Diffusal Boots", "tab": "Ability", "rarity": "Rare", "cost": 4000, "hero": true, "stats": {"hp": 25, "wp": 5}, "effect": "90% reduced [Helix Rocket] self-damage. When you damage yourself with [Helix Rocket], it knocks you back 200% further."},
     {"name": "Sonic Recharger", "tab": "Ability", "rarity": "Epic", "cost": 9000, "stats": {"hp": 25, "ap": 10}, "effect": "Passive Life Regeneration can overheal up to 100."},
     {"name": "Ultimate E.M.P", "tab": "Ability", "rarity": "Epic", "cost": 9000, "stats": {"hp": 25, "as": 5, "cdr": 5}, "effect": "After spending your Ultimate Charge, for 3s your damage applies 100% Healing Reduction for 5s."},
@@ -84,7 +84,7 @@
     {"name": "Mark of the Kitsune", "tab": "Ability", "rarity": "Epic", "cost": 11000, "stats": {"ap": 10}, "effect": "When you use an ability or Gadget, your next instance of Weapon Damage or Healing deals 25 bonus damage or healing (scales with Ability Power).", "model": {"afterAbilityFlat": 25}},
     {"name": "Iridescent Iris", "tab": "Ability", "rarity": "Epic", "cost": 12000, "stats": {"ap": 20, "cdr": 10}, "effect": "After spending your Ultimate Charge, gain 100 Overhealth for 3s."},
     {"name": "Champion's Kit", "tab": "Ability", "rarity": "Epic", "cost": 14500, "stats": {"ap": 35}},
-    {"name": "Rapid Response Radius", "tab": "Ability", "rarity": "Epic", "cost": 10000, "hero": true, "stats": {"ap": 10}, "effect": "50% [Biotic Field] Duration. [Biotic Field] heals allies below 50% Life 25% more."},
+    {"name": "Rapid Response Radius", "tab": "Ability", "rarity": "Epic", "cost": 10000, "hero": true, "stats": {"ap": 10}, "effect": "50% [Biotic Field] Duration. [Biotic Field] heals allies below 50% Life 25% more.", "model": {"fieldDur": 50}},
     {"name": "Endgame Equalizer", "tab": "Ability", "rarity": "Epic", "cost": 9000, "hero": true, "stats": {"hp": 25, "ap": 15}, "effect": "When you spend your Ultimate Charge, reset all cooldowns. While [Tactical Visor] is active, abilities refresh 300% faster."},
 
     {"name": "Electrolytes", "tab": "Survival", "rarity": "Common", "cost": 1000, "stats": {"hp": 10}, "effect": "At round start and on respawn, gain 30% Move Speed for 10s while out of combat and 100 Overhealth."},

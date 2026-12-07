@@ -12,7 +12,7 @@
   // cls(it) adds a class to an item's chip (the budget table marks new and sold items)
   const chips = (its, cls = () => '') => '<div class="chips">' + (its.length ? its.map(it => `<span class="chip ${it.tab} ${cls(it)}" title="${esc(it.tab)} · ${fmt(it.cost)}">${esc(it.name)}</span>`).join('') : '<span class="chip">nothing</span>') + '</div>';
 
-  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'acc', 'optCond', 'enemyDps', 'wacc', 'hs', 'cubeHeal', 'tankH', 'tankA', 'tankBonus', 'optBarrier'];
+  const PREFS = ['role', 'hero', 'obj', 'money', 'optVisor', 'optCg', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'direct', 'acc', 'optCond', 'enemyDps', 'wacc', 'hs', 'cubeHeal', 'tankHero', 'tankLife', 'optBullseye'];
   try {
     const saved = JSON.parse(localStorage.getItem('stadiumBuilds') || '{}');
     // the hit inputs (Pharah's, Soldier: 76's accuracy) got defaults from the user's post-game stats: drop values saved before that, once
@@ -31,6 +31,10 @@
   }
   if ([...$('role').options].some(o => o.value === $('role').dataset.saved)) $('role').value = $('role').dataset.saved;
   heroList();
+  // the enemy tanks for Tank Shredder: every hero with a base.tank split
+  $('tankHero').innerHTML = Object.entries(HEROES).filter(([, h]) => h.base.tank).sort((a, b) => a[1].hero.localeCompare(b[1].hero))
+    .map(([k, h]) => `<option value="${k}">${esc(h.hero)}</option>`).join('');
+  $('tankHero').value = 'dva';
   if ([...$('hero').options].some(o => o.value === $('hero').dataset.saved)) $('hero').value = $('hero').dataset.saved;
   // each hero's own output build types (base.outputs: {key, name, weapon share %, note}) go first in the hero's group
   function heroObjs(h) {
@@ -74,14 +78,21 @@
       discrete: $('discrete').checked, jammer: $('jammer').checked, hardlight: $('hardlight').checked,
       cond: $('optCond').checked, life: hero().base.life, lifePerK: hero().base.lifePerK, lifeFree: hero().base.lifeFree, lifePerAP: lifeAPPower() && $('optLifeAP').checked ? lifeAPPower().model.lifePerAP : 0,
       cubeDur: hasStall() ? hero().base.cube.dur : 0, cubeCd: hasStall() ? hero().base.cube.cd : 0,
-      rot: hero().base.rotation && {...hero().base.rotation, visor: $('optVisor').checked, cg: $('optCg').checked},
-      tank: {h: Math.max(0, num('tankH') || 0), a: Math.max(0, num('tankA') || 0), bonus: Math.max(0, num('tankBonus') || 0), barrier: $('optBarrier').checked},
+      rot: hero().base.rotation && {...hero().base.rotation, visor: $('optVisor').checked, cg: $('optCg').checked, bullseye: $('optBullseye').checked},
+      tank: tankParams(),
       cubeHeal: hasStall() ? (num('cubeHeal') || 0) : 0, powerAS: asPower() && $('optPowAS').checked ? asPower().model.as : 0, rk: rkParams(), enemyDps: num('enemyDps') || 0};
+  }
+  // the enemy tank: its max Life from the box (base Life if empty), split like its base; above base is bonus Life
+  function tankParams() {
+    const t = HEROES[$('tankHero').value], base = t.base.life, L = Math.max(1, parseFloat($('tankLife').value) || base), k = L / base;
+    const a = t.base.tank.armor * k, s = t.base.tank.shields * k;
+    return {h: L - a - s, a, s, bonus: Math.max(0, L - base), barrier: t.base.tank.barrier};
   }
   function objective() {
     const o = $('obj').value;
     if (o === 'life') return {life: true, name: 'Max Health', unit: 'Life'};
     if (o === 'tank') return {rot: true, tank: true, name: 'Tank Shredder', unit: 'DPS', sub: 'the Full Rotation into one enemy tank: its Life removed per second'};
+    if (o === 'field') return {field: true, name: 'Biotic Field', unit: 'healing/s', sub: 'healing per second to an ally in your Biotic Field, averaged over the fight; with Aura Cloud also the damage per second to an enemy in it'};
     if (o === 'rot') return {rot: true, name: 'Full Rotation', unit: 'DPS', sub: 'nonstop fire, Helix and Biotic Field whenever ready, reload when empty, over a 60s fight'};
     if (o === 'stall') return {stall: 1, name: 'Max Stall', unit: '% in ice block'};
     if (o === 'stallLife') return {stall: 2, name: 'Stall + Health', unit: 'effective Life'};
@@ -183,7 +194,8 @@
     $('outNote').textContent = [...Object.entries(h.base.outNotes || {}).map(([k, n]) => `Max ${k === 'weapon' ? 'Weapon' : 'Ability'} Output: ${n}`),
       ...(h.base.outputs || []).map(o => `${o.name}: ${o.note}`)].join(' ');
     $('rotNote').textContent = h.base.rotation ? h.base.rotation._note.replace(/^Full Rotation: /, '') : '';
-    $('tankNote').textContent = h.base.rotation ? h.base.rotation.tank._note.replace(/^Tank Shredder: /, '') : '';
+    const tk = HEROES[$('tankHero').value].base.tank;
+    $('tankNote').textContent = h.base.rotation ? h.base.rotation.tank._note.replace(/^Tank Shredder: /, '') + ' ' + tk._note : '';
     document.querySelectorAll('.dpsOpt').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.dpsHero').forEach(el => el.style.display = dpsHero ? '' : 'none');
     document.querySelectorAll('.lifeOpt').forEach(el => el.style.display = lp ? '' : 'none');
@@ -224,11 +236,14 @@
       }
     }
     const stats = `WP ${b.st[0]}% · AS ${b.st[1]}% · AP ${b.st[4]}%` + (hasDps() ? ` · magazine ${b.mag}` : '') + ` · ${fmt(Math.round(lifeOf(b.st, P)))} Life` +
-      (O.out !== undefined || hasStall() ? ` · cooldown reduction ${b.st[11]}%` : '') +
+      (O.out !== undefined || hasStall() || O.field ? ` · cooldown reduction ${b.st[11]}%` : '') +
+      (O.field ? (f => ` · a field is up <b>${Math.round(100 * f.up)}%</b> of the time (lasts ${f1(f.dur)}s${f.ext ? `, ${f1(f.ext)}s of it from Biotic Bullseye` : ''}; back every ${f1(f.cd)}s)`)(fieldOf(b.st, P, true)) : '') +
       (O.out !== undefined && (b.st[13] || b.st[14]) ? ` · +${b.st[13] + b.st[14]}% conditional ${b.st[13] ? 'WP' : 'AP'}` : '') +
       (hasStall() ? ` · ${f1(100 * stallOf(b.st, P))}% in the ice block` : '') +
       (b.st[5] && O.scen !== undefined && SCEN[O.scen].visor ? ` · +${b.st[5]}% WP from Hardlight in the visor` : '') +
-      (O.out !== undefined && outNoteOf() ? `<br>${esc(outNoteOf())}` : '');
+      (O.out !== undefined && outNoteOf() ? `<br>${esc(outNoteOf())}` : '') +
+      (O.tank ? `<br>Enemy ${esc(HEROES[$('tankHero').value].hero)}: ${[[P.tank.h, 'Health'], [P.tank.a, 'Armor'], [P.tank.s, 'Shields']].filter(x => x[0] > 0).map(x => `${fmt(Math.round(x[0]))} ${x[1]}`).join(' + ')}` +
+        ` (${fmt(Math.round(P.tank.bonus))} of it bonus Life)` + (P.tank.barrier ? `, barrier ${fmt(P.tank.barrier.hp)} HP` : ', no barrier') : '');
     // the same items if every shot hit, for comparison (Pharah: every rocket a direct hit; Soldier: 76 keeps the headshot share)
     const perfectP = {...P, acc: 100, rk: P.rk && {...P.rk, direct: 1, splash: 0}};
     const at100 = v => ` (<b>${f1(v)} DPS</b> at 100% accuracy${O.rocket ? ', every rocket a direct hit' : ''})`;
@@ -243,7 +258,7 @@
       evalAll(st, P, out);
       const s = out[susScen()], d = RD.at(money).score;
       if (P.acc < 100) { evalAll(st, perfectP, out); perfect = at100(out[susScen()]); }
-      const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall || O.rot ? O.name : O.life ? 'Max Health' : 'the visor burst';
+      const what = O.stat ? STAT_NAME[O.stat] : O.out !== undefined || O.stall || O.rot || O.field ? O.name : O.life ? 'Max Health' : 'the visor burst';
       dps = `<br>Sustained DPS with these items: <b>${f1(s)} DPS</b>${$('optCg').checked ? ' with Chaingun' : ''}${perfect}. ` +
         (s < d - 0.05 ? `These items are picked for ${what}; a build picked for sustained DPS gets <b>${f1(d)} DPS</b> with this money` +
           ` (${O.scen === undefined ? 'choose Max DPS' : 'untick Super Visor'} to see it).` : `That's also the best sustained DPS for this money.`);
@@ -341,12 +356,14 @@
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 250); };
   document.querySelectorAll('#form input').forEach(i => i.addEventListener('input', later));
-  ['optVisor', 'optCg', 'optBarrier', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
+  ['optVisor', 'optCg', 'optBullseye', 'optLifeAP', 'optPowAS', 'optVolley', 'optSalvo', 'optCond'].forEach(k => $(k).addEventListener('change', render));
   // picking one of the hero's output types loads its weapon share estimate
   const loadW = () => { const d = outDef(); if (d) $('outW').value = d.weapon; };
   $('obj').addEventListener('change', () => { loadW(); render(); });
   $('outW').addEventListener('input', later);
-  ['enemyDps', 'cubeHeal', 'direct', 'wacc', 'tankH', 'tankA', 'tankBonus'].forEach(id => $(id).addEventListener('input', later));
+  ['enemyDps', 'cubeHeal', 'direct', 'wacc', 'tankLife'].forEach(id => $(id).addEventListener('input', later));
+  // a new tank starts at its base Life
+  $('tankHero').addEventListener('change', () => { $('tankLife').value = HEROES[$('tankHero').value].base.life; render(); });
   $('role').addEventListener('change', () => { const h = $('hero').value; heroList(); if ([...$('hero').options].some(o => o.value === h)) $('hero').value = h; $('hero').dispatchEvent(new Event('change')); });
   $('hero').addEventListener('change', () => {
     const o = $('obj').value, wasDps = o === 'dps' || ($('obj').selectedOptions[0] || {}).textContent === 'Max DPS';
